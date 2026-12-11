@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#ecedef;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const params = new URLSearchParams(location.search);
+const CUT = Number(params.get('cut') || 0.035); // % de la altura que se recorta abajo (la "plancha")
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0xecedef); renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.4;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 100);
+const gltf = await new GLTFLoader().loadAsync(params.get('model'));
+const model = gltf.scene;
+const box = new THREE.Box3().setFromObject(model);
+const size = box.getSize(new THREE.Vector3()); const center = box.getCenter(new THREE.Vector3());
+model.position.sub(center); // centrado en el origen
+const minY = box.min.y - center.y;
+const cutY = minY + size.y * CUT;
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -cutY); // dibuja solo lo que está ARRIBA de cutY
+// ---- Tapa de la suela ----
+// Al recortar la plancha queda un hueco abajo. Lo tapamos con un plano del color de la suela,
+// recortado con la SILUETA del tenis vista desde arriba (la suela suele ser la parte más ancha):
+//  1. Cámara ortográfica mirando hacia abajo -> dibujamos el tenis en blanco sobre negro.
+//  2. Esa imagen es el alphaMap de la tapa: blanco = se ve, negro = transparente.
+const SOLE = new THREE.Color(params.get('sole') || '#b3141d');
+model.traverse(o => {
+  if (!o.isMesh) return;
+  o.castShadow = true;
+  [].concat(o.material).forEach(m => { m.clippingPlanes = [plane]; m.side = THREE.DoubleSide; });
+});
+const pad = 1.02;
+const w = size.x * pad, d = size.z * pad;
+const top = new THREE.OrthographicCamera(-w / 2, w / 2, d / 2, -d / 2, 0.01, 100);
+top.up.set(0, 0, -1);           // arriba de la "foto" = -Z (coincide con la V de la textura del plano)
+top.position.set(0, size.y * 3, 0);
+top.lookAt(0, 0, 0);
+const mask = new THREE.WebGLRenderTarget(1024, Math.round(1024 * d / w));
+const maskScene = new THREE.Scene();
+maskScene.add(model);
+maskScene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, clippingPlanes: [plane] }); // sin la plancha
+renderer.setRenderTarget(mask);
+renderer.setClearColor(0x000000); renderer.clear();
+renderer.render(maskScene, top);
+// Segunda silueta DESDE ABAJO, sumada a la primera: rellena los huecos de la de arriba
+// (por la abertura del tobillo se ve el interior, que el recorte deja vacío).
+// left/right invertidos: desde abajo la imagen saldría en espejo.
+const bottom = new THREE.OrthographicCamera(w / 2, -w / 2, d / 2, -d / 2, 0.01, 100);
+bottom.up.set(0, 0, -1);
+bottom.position.set(0, -size.y * 3, 0);
+bottom.lookAt(0, 0, 0);
+renderer.autoClear = false;
+renderer.render(maskScene, bottom);
+renderer.autoClear = true;
+renderer.setRenderTarget(null);
+
+// Rellenar agujeros interiores (flood fill, como el "bote de pintura"):
+// todo lo negro conectado con el BORDE de la imagen es "afuera"; lo negro que no se
+// conecta con el borde es un agujero dentro de la suela -> se vuelve blanco.
+const MW = mask.width, MH = mask.height;
+const pixels = new Uint8Array(MW * MH * 4);
+renderer.readRenderTargetPixels(mask, 0, 0, MW, MH, pixels);
+const inside = new Uint8Array(MW * MH).map((_, i) => (pixels[i * 4] > 127 ? 1 : 0));
+const outside = new Uint8Array(MW * MH);
+const stack = [];
+for (let x = 0; x < MW; x++) stack.push(x, (MH - 1) * MW + x);
+for (let y = 0; y < MH; y++) stack.push(y * MW, y * MW + MW - 1);
+while (stack.length) {
+  const i = stack.pop();
+  if (outside[i] || inside[i]) continue;
+  outside[i] = 1;
+  const x = i % MW, y = (i / MW) | 0;
+  if (x > 0) stack.push(i - 1);
+  if (x < MW - 1) stack.push(i + 1);
+  if (y > 0) stack.push(i - MW);
+  if (y < MH - 1) stack.push(i + MW);
+}
+const filled = new Uint8Array(MW * MH * 4);
+for (let i = 0; i < MW * MH; i++) filled.fill(outside[i] ? 0 : 255, i * 4, i * 4 + 4);
+const maskTexture = new THREE.DataTexture(filled, MW, MH);
+maskTexture.needsUpdate = true;
+renderer.setClearColor(0xecedef);
+// Dibujo de tracción en espiga (herringbone), hecho con canvas: líneas en V más oscuras
+function treadTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 512);   // blanco = color de la suela tal cual
+  g.strokeStyle = '#7a7a7a'; g.lineWidth = 5;              // gris = surco más oscuro
+  for (let y = -40; y < 560; y += 30) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(256, y + 40); g.lineTo(512, y); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; t.repeat.set(1.6, 1); // surcos de lado a lado, no a lo largo
+  return t;
+}
+const cap = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({
+  color: SOLE, map: treadTexture(), roughness: 0.85, alphaMap: maskTexture, alphaTest: 0.5, side: THREE.DoubleSide
+}));
+cap.rotation.x = -Math.PI / 2;
+scene.add(model);
+// Sombra suave en el "piso"
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(0.3, 3, 0.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); const s = Math.max(size.x, size.z); Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s }); sun.shadow.radius = 6;
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.12 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = cutY - 0.001; floor.receiveShadow = true;
+// El piso con sombra solo se ve desde arriba; desde abajo taparía la suela
+window.showFloor = on => { floor.visible = on; };
+scene.add(floor);
+// Un poco por DEBAJO del corte: si estuviera justo en cutY "pelearía" con partes del tenis
+// que quedan a la misma altura (z-fighting) y aparecerían manchas
+cap.position.y = cutY - size.y * 0.004; scene.add(cap);
+const radius = size.length() / 2;
+window.setView = (theta, phi, zoom = 1) => {
+  const t = THREE.MathUtils.degToRad(theta), p = THREE.MathUtils.degToRad(phi);
+  const dist = (radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.02 / zoom;
+  camera.position.set(dist * Math.sin(p) * Math.sin(t), dist * Math.cos(p), dist * Math.sin(p) * Math.cos(t));
+  floor.visible = phi < 95; // el piso solo desde arriba o de lado
+  cap.visible = phi > 90;   // la tapa solo desde abajo
+  camera.lookAt(0, 0, 0); renderer.render(scene, camera);
+};
+setView(180, 75); document.body.dataset.ready = '1';
+</script></body></html>
