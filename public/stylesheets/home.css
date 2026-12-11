@@ -46,6 +46,17 @@
     color: var(--color-white);
 }
 
+/* En computador el banner toma la proporción de la foto (1493×640): así object-fit: cover
+   casi no recorta y se ven caras y tenis. max-height evita que en pantallas enormes
+   ocupe más que la ventana (ahí recorta un poco arriba y abajo, por igual). */
+@media (min-width: 1024px) {
+    .hero {
+        min-height: 0;
+        aspect-ratio: 1493 / 640;
+        max-height: 80rem;
+    }
+}
+
 .hero__img {
     position: absolute;
     inset: 0;

@@ -3,8 +3,10 @@
 
 <head>
     <%- include('../partials/head', { styles: ['home.css'] }) %>
-    <%# La foto de portada es lo primero que se ve: se pide al navegador que la cargue ya %>
-    <link rel="preload" as="image" href="<%= home.hero.image %>">
+    <%# La foto de portada es lo primero que se ve: se pide al navegador que la cargue ya.
+        Con media, cada pantalla precarga solo SU versión (no se descargan las dos). %>
+    <link rel="preload" as="image" href="<%= home.hero.imageMobile %>" media="(max-width: 767px)">
+    <link rel="preload" as="image" href="<%= home.hero.image %>" media="(min-width: 768px)">
 </head>
 
 <body>
@@ -13,7 +15,11 @@
     <main>
         <%# ===== 1. Portada ===== %>
         <section class="hero">
-            <img class="hero__img" src="<%= home.hero.image %>" alt="" fetchpriority="high">
+            <%# <picture>: el navegador usa la primera <source> cuyo media se cumpla; si ninguna, el <img> %>
+            <picture>
+                <source media="(max-width: 767px)" srcset="<%= home.hero.imageMobile %>">
+                <img class="hero__img" src="<%= home.hero.image %>" alt="" fetchpriority="high">
+            </picture>
             <div class="hero__content">
                 <h1 class="hero__title"><%= home.hero.title %></h1>
                 <p class="hero__text"><%= home.hero.text %></p>

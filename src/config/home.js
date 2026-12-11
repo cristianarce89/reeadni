@@ -2,7 +2,9 @@
 // Los productos, categorías y marcas sí salen de MySQL.
 module.exports = {
   hero: {
-    image: '/images/site/baloncesto-hero.webp',
+    // Dos versiones: horizontal para computador y vertical para celular (cambian en 768px)
+    image: '/images/site/hero-desktop.webp',
+    imageMobile: '/images/site/hero-movil.webp',
     title: 'Juega a tu manera',
     text: 'Tenis originales Reebok, Adidas y Nike para la cancha, la calle y el día a día.',
     // Los botones apuntan a categorías por su slug
