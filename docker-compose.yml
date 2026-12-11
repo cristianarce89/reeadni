@@ -1,0 +1,28 @@
+# MySQL para desarrollo local.
+# Docker Compose lee automáticamente el archivo .env de esta carpeta,
+# así que ${BD_PASSWORD} etc. toman los mismos valores que usa la app.
+#
+# Comandos:
+#   docker compose up -d     -> encender MySQL (en segundo plano)
+#   docker compose down      -> apagarlo (los datos se conservan)
+#   docker compose down -v   -> apagarlo y BORRAR los datos
+#
+# La estructura y los datos NO se cargan aquí: se crean con migraciones y seeders
+#   npm run db:migrate && npm run db:seed
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: readni-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${BD_PASSWORD}
+      MYSQL_DATABASE: ${BD_NOMBRE}
+    ports:
+      # "puerto en tu PC : puerto dentro del contenedor"
+      - "${BD_PORT:-3306}:3306"
+    volumes:
+      # Donde MySQL guarda los datos (sobrevive a reinicios del contenedor)
+      - readni-data:/var/lib/mysql
+
+volumes:
+  readni-data:

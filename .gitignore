@@ -1,0 +1,19 @@
+# Dependencias (se reinstalan con npm install)
+/node_modules
+
+# Variables de entorno: contienen secretos, NUNCA se suben
+# (.env = tu PC; .env.production = datos de la nube para copiar a Render)
+.env
+.env.*
+!.env.example
+
+# Fotos subidas en DESARROLLO (perfiles y productos nuevos). En producción van a Cloudinary.
+# Sí se suben las fotos que son parte del proyecto: public/images/site y el 360° del Jordan.
+public/images/users/*
+!public/images/users/.gitkeep
+public/images/products/*
+!public/images/products/jordan-rojo/
+
+# Logs generados por la app
+userLogs.txt
+*.log
