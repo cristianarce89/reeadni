@@ -8,7 +8,7 @@
 const SPORTS = [
   { name: 'Baloncesto', slug: 'baloncesto', image: 'https://i.postimg.cc/HL6kx4Y1/2.jpg', position: 1 },
   { name: 'Running', slug: 'running', image: 'https://i.postimg.cc/5yY0DYMd/7.jpg', position: 2 },
-  // Foto PROVISIONAL: reemplazar por una de voleibol
+  // Foto provisional: el seeder 9 (voleibol-image) la cambia por la definitiva
   { name: 'Voleibol', slug: 'voleibol', image: 'https://i.postimg.cc/26XyHdM7/4.jpg', position: 3 }
 ];
 
