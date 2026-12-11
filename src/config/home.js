@@ -2,7 +2,7 @@
 // Los productos, categorías y marcas sí salen de MySQL.
 module.exports = {
   hero: {
-    image: '/images/site/hl6kx4y1-2.webp',
+    image: '/images/site/baloncesto-hero.webp',
     title: 'Juega a tu manera',
     text: 'Tenis originales Reebok, Adidas y Nike para la cancha, la calle y el día a día.',
     // Los botones apuntan a categorías por su slug
