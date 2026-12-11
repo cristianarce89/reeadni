@@ -29,6 +29,7 @@ La app queda en http://localhost:3000.
 | `npm run db:up` / `db:down` | Enciende / apaga el contenedor de MySQL |
 | `npm run db:migrate` | Aplica las migraciones pendientes |
 | `npm run db:seed` | Carga los datos iniciales (solo los seeders que no se hayan ejecutado) |
+| `npm run db:deploy` | Migraciones + seeders pendientes (lo corre Render en cada despliegue) |
 | `npm run db:reset` | ⚠️ Borra todo y reconstruye la base desde cero |
 
 ## Estructura
