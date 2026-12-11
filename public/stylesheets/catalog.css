@@ -1,0 +1,316 @@
+/* =====================================================================
+   CATÁLOGO: lateral de filtros + grilla de productos + "Cargar más".
+   Reemplaza a productList.css. La tarjeta (.pcard) está en base.css.
+   ===================================================================== */
+
+.catalog {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4) 0;
+}
+
+@media (min-width: 1024px) {
+    .catalog {
+        grid-template-columns: 24rem 1fr;
+        align-items: start;
+    }
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* ---------- Migas de pan ---------- */
+.crumbs {
+    margin-bottom: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.crumbs a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.catalog__head {
+    grid-column: 1 / -1; /* ocupa las 2 columnas: lateral + resultados */
+}
+
+.catalog__title {
+    font-size: var(--text-3xl);
+}
+
+@media (min-width: 1024px) {
+    .catalog {
+        row-gap: var(--space-4);
+    }
+}
+
+/* ---------- Lateral de filtros ---------- */
+.filters__head {
+    display: none; /* solo se ve en el panel móvil */
+}
+
+.filters__title {
+    margin: var(--space-6) 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* El primer título no necesita espacio arriba */
+#filters-form > .filters__title:first-of-type {
+    margin-top: 0;
+}
+
+.filters__list a {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-1) 0;
+    font-size: var(--text-sm);
+    transition: padding var(--duration) var(--ease);
+}
+
+.filters__list a:hover {
+    padding-left: var(--space-1);
+}
+
+.filters__list a span {
+    color: var(--color-text-muted);
+}
+
+.filters__list a[aria-current="page"] {
+    font-weight: 700;
+}
+
+.check--sale {
+    color: var(--color-sale);
+}
+
+.check--sale input {
+    border-color: var(--color-sale);
+}
+
+.check--sale input:checked {
+    background: var(--color-sale);
+}
+
+.filters__apply {
+    margin-top: var(--space-6);
+}
+
+.filters__clear {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- Barra de resultados ---------- */
+.results__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.results__count {
+    margin-right: auto; /* empuja el selector de orden a la derecha */
+}
+
+.results__filters-btn {
+    padding: 0.8rem 1.6rem;
+}
+
+.sort select {
+    appearance: none;
+    padding: 0.9rem 4rem 0.9rem 1.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    /* Flecha dibujada con un degradado: no necesita imagen */
+    background:
+        linear-gradient(45deg, transparent 50%, currentColor 50%) right 2rem top 55% / 0.5rem 0.5rem no-repeat,
+        linear-gradient(-45deg, transparent 50%, currentColor 50%) right 1.6rem top 55% / 0.5rem 0.5rem no-repeat,
+        var(--color-bg);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: border-color var(--duration) var(--ease);
+}
+
+.sort select:hover {
+    border-color: var(--color-text);
+}
+
+/* ---------- Grilla ---------- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-3);
+}
+
+@media (min-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-8) var(--space-4);
+    }
+}
+
+/* Los productos que llegan con "Cargar más" aparecen subiendo suavemente */
+.product-grid > li {
+    animation: rise var(--duration-slow) var(--ease) both;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state {
+    padding: var(--space-12) 0;
+    text-align: center;
+}
+
+.empty-state p {
+    margin-bottom: var(--space-4);
+}
+
+/* ---------- Cargar más ---------- */
+.load-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-12) 0 0;
+}
+
+.load-more progress {
+    width: 22rem;
+    height: 3px;
+    appearance: none;
+    border: 0;
+    background: var(--color-border);
+}
+
+/* Cada navegador dibuja <progress> distinto: se pinta la barra para Chrome/Edge y Firefox */
+.load-more progress::-webkit-progress-bar { background: var(--color-border); }
+.load-more progress::-webkit-progress-value { background: var(--color-text); transition: width var(--duration-slow) var(--ease); }
+.load-more progress::-moz-progress-bar { background: var(--color-text); }
+
+.load-more .btn {
+    margin-top: var(--space-2);
+    border-radius: var(--radius-pill);
+}
+
+/* ---------- Móvil: los filtros se abren como panel ---------- */
+@media (max-width: 1023px) {
+    .filters {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 100;
+        width: min(34rem, 88vw);
+        overflow-y: auto;
+        padding: var(--space-4);
+        background: var(--color-bg);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--duration) var(--ease), visibility var(--duration) var(--ease);
+    }
+
+    .filters__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .filters__panel-title {
+        font-size: var(--text-xl);
+    }
+
+    .filters-open {
+        overflow: hidden;
+    }
+
+    .filters-open .filters {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .filters-open .filters-overlay {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+@media (min-width: 1024px) {
+    .filters {
+        position: sticky; /* el lateral acompaña al hacer scroll */
+        top: 8rem;
+    }
+
+    .results__filters-btn,
+    .filters-overlay {
+        display: none;
+    }
+}
+
+/* =====================================================================
+   PÁGINA "ME GUSTA" (/favorites): reutiliza .product-grid y .empty-state
+   ===================================================================== */
+.favorites {
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4) 0;
+}
+
+.favorites__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.favorites__title {
+    font-size: var(--text-3xl);
+}
+
+/* Aviso para invitados: su lista solo vive en la sesión */
+.favorites__notice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+}
+
+.favorites__notice a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.favorites__empty i {
+    margin-bottom: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+    .favorites__grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Dentro de Mi cuenta el menú lateral ocupa espacio: 3 por fila */
+    .favorites__grid--account {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

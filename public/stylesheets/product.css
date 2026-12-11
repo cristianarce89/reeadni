@@ -1,0 +1,797 @@
+/* =====================================================================
+   DETALLE DE PRODUCTO: galería, info fija, tallas, acordeón, relacionados,
+   barra fija en móvil y guía de tallas. Reemplaza a productDetail.css y cardsUp.css.
+   ===================================================================== */
+
+.product-page {
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) 0;
+}
+
+.product {
+    display: grid;
+    gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+    .product {
+        grid-template-columns: 1.35fr 1fr;
+        gap: var(--space-12);
+        align-items: start;
+    }
+}
+
+/* ---------- Galería ----------
+   Escenario (foto grande o 360°) + flechas + fila de miniaturas debajo.
+   Lo controla product.js. */
+.gallery {
+    min-width: 0; /* deja que la fila de miniaturas se desplace en vez de ensanchar la página */
+}
+
+.gallery__stage {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--color-product-bg);
+}
+
+.gallery__photo,
+.spin {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* cursor: zoom-in = la lupa con "+" */
+.gallery__photo {
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.gallery__photo img,
+.spin img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    mix-blend-mode: darken; /* fondo de la foto = fondo gris */
+}
+
+.gallery__photo img {
+    animation: fade-in var(--duration) var(--ease); /* cada foto nueva aparece suave */
+    transition: transform var(--duration) var(--ease);
+}
+
+/* Zoom en el mismo lugar: la foto crece 2.4x desde el punto donde está el cursor.
+   product.js mueve transform-origin con el mouse, así el acercamiento "viaja" a esa zona.
+   La transición corta de transform-origin hace que el movimiento se sienta suave, sin saltos */
+.gallery__photo.is-zooming img {
+    transform: scale(2.4);
+    transition: transform var(--duration) var(--ease), transform-origin 90ms linear;
+}
+
+/* En celular, con zoom activo el dedo recorre la foto en vez de hacer scroll */
+.gallery__photo.is-zooming {
+    touch-action: none;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+/* 360°: touch-action pan-y = en el celular el dedo en VERTICAL sigue haciendo scroll,
+   y en HORIZONTAL gira el tenis */
+.spin {
+    position: relative;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.spin.is-dragging {
+    cursor: grabbing;
+}
+
+.spin:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -4px;
+}
+
+/* Arriba a la izquierda: abajo están las flechas y arriba a la derecha el botón de pantalla completa */
+.spin__hint {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity var(--duration) var(--ease);
+    pointer-events: none;
+}
+
+/* Botones ▲▼ para inclinar (abajo a la izquierda; a la derecha están las flechas de la galería) */
+.spin__tilt {
+    position: absolute;
+    bottom: var(--space-4);
+    left: var(--space-4);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.spin__tilt button {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    cursor: pointer;
+    transition: background var(--duration) var(--ease), color var(--duration) var(--ease),
+                opacity var(--duration) var(--ease);
+}
+
+.spin__tilt button:hover:not(:disabled) {
+    background: var(--color-text);
+    color: var(--color-white);
+}
+
+/* En la fila de arriba no se puede subir más (y en la de abajo, bajar más) */
+.spin__tilt button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Al empezar a girar, la pista ya no hace falta */
+.spin.was-used .spin__hint {
+    opacity: 0;
+}
+
+/* Flechas redondas blancas, abajo a la derecha (como la referencia) */
+.gallery__arrow {
+    position: absolute;
+    bottom: var(--space-4);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    cursor: pointer;
+    transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.gallery__arrow:hover {
+    background: var(--color-text);
+    color: var(--color-white);
+}
+
+.gallery__arrow--prev { right: calc(var(--space-4) + 5.2rem); }
+.gallery__arrow--next { right: var(--space-4); }
+
+/* Miniaturas: una fila que se desliza horizontalmente si no caben (scroll-snap) */
+.gallery__thumbs {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding-bottom: var(--space-1);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+.gallery__thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 8rem;
+    height: 8rem;
+    overflow: hidden;
+    background: var(--color-product-bg);
+    scroll-snap-align: start;
+}
+
+.gallery__thumb img {
+    width: 7rem;
+    height: 7rem;
+    object-fit: contain;
+    mix-blend-mode: darken;
+}
+
+/* Línea negra bajo la vista actual (mismo lenguaje que los colores) */
+.gallery__thumb::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-text);
+    transform: scaleX(0);
+    transition: transform var(--duration) var(--ease);
+}
+
+.gallery__thumb:hover::after { transform: scaleX(0.5); }
+.gallery__thumb[aria-current="true"]::after { transform: scaleX(1); }
+
+.gallery__badge {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-white);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+    .gallery__thumb {
+        width: 9.6rem;
+        height: 9.6rem;
+    }
+
+    .gallery__thumb img {
+        width: 8.4rem;
+        height: 8.4rem;
+    }
+}
+
+/* ---------- Información ---------- */
+@media (min-width: 1024px) {
+    .product__info {
+        position: sticky; /* acompaña al usuario mientras ve la galería */
+        top: 8rem;
+    }
+}
+
+.crumbs {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.crumbs a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.product__brand {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.product__name {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: clamp(3.2rem, 5vw, 4.8rem);
+}
+
+.product__rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.product__rating .stars {
+    color: var(--color-text);
+    font-size: var(--text-xs);
+}
+
+.product__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 700;
+}
+
+.product__price .price-before {
+    font-size: var(--text-base);
+    font-weight: 400;
+}
+
+/* ---------- Colores ---------- */
+.colors {
+    margin-bottom: var(--space-6);
+}
+
+.colors__title {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0;
+}
+
+.colors__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.swatch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 8rem;
+    height: 8rem;
+    overflow: hidden;
+    background: var(--color-product-bg);
+}
+
+/* Tamaño fijo: un height en % dentro de una celda de grid sin alto definido no se calcula
+   como esperamos (la foto medía 70x90 y se salía por abajo) */
+.swatch img {
+    width: 7rem;
+    height: 7rem;
+    object-fit: contain;
+    mix-blend-mode: darken; /* mismo truco de las tarjetas: el fondo de la foto desaparece */
+    transition: transform var(--duration) var(--ease);
+}
+
+.swatch:hover img {
+    transform: scale(1.08);
+}
+
+/* Línea negra bajo el color elegido; crece desde el centro al pasar el mouse por los demás */
+.swatch::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0; /* dentro del cuadro: overflow hidden recorta lo que salga */
+    height: 3px;
+    background: var(--color-text);
+    transform: scaleX(0);
+    transition: transform var(--duration) var(--ease);
+}
+
+.swatch:hover::after {
+    transform: scaleX(0.5);
+}
+
+.swatch.is-active::after {
+    transform: scaleX(1);
+}
+
+.swatch:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+.colors__name {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* ---------- Tallas ---------- */
+.sizes {
+    border: 0;
+}
+
+.sizes__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-3);
+}
+
+.sizes legend {
+    float: left; /* truco: sin float, <legend> no se acomoda dentro del flex */
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.sizes__guide {
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.sizes__guide:hover {
+    color: var(--color-text);
+}
+
+.sizes__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+}
+
+.size {
+    position: relative;
+    cursor: pointer;
+}
+
+/* El radio real queda invisible ENCIMA del botón: sigue siendo usable con teclado */
+.size input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.size span {
+    display: grid;
+    place-items: center;
+    height: 4.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: var(--text-base);
+    transition: var(--transition);
+}
+
+.size:hover span {
+    border-color: var(--color-text);
+}
+
+.size input:checked + span {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-text-inverse);
+}
+
+/* Foco de teclado visible sobre el "botón" (el radio real es invisible) */
+.size input:focus-visible + span {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}
+
+/* Talla agotada: rayada y sin interacción */
+.size--off {
+    cursor: not-allowed;
+}
+
+.size--off span {
+    color: var(--color-gray-500);
+    background: repeating-linear-gradient(-45deg, var(--color-bg) 0 6px, var(--color-surface) 6px 7px);
+    text-decoration: line-through;
+}
+
+.size--off:hover span {
+    border-color: var(--color-border);
+}
+
+.sizes__low {
+    min-height: 2.4rem; /* reserva el espacio: el aviso aparece sin mover el botón */
+    margin-top: var(--space-2);
+    color: var(--color-sale);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.sizes__soldout {
+    margin-bottom: var(--space-3);
+    color: var(--color-sale);
+    font-weight: 600;
+}
+
+.product__add {
+    height: 5.6rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+}
+
+/* ---------- Beneficios y acordeón ---------- */
+.product__perks {
+    margin: var(--space-6) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.product__perks li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+}
+
+.product__perks i {
+    width: 2rem;
+    color: var(--color-text);
+}
+
+.accordion details {
+    border-top: 1px solid var(--color-border);
+}
+
+.accordion details:last-child {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.accordion summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4) 0;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none; /* quita el triángulo del navegador */
+}
+
+.accordion summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Un "+" que gira y se convierte en "×" al abrir */
+.accordion summary::after {
+    content: '+';
+    font-size: var(--text-xl);
+    font-weight: 400;
+    line-height: 1;
+    transition: transform var(--duration) var(--ease);
+}
+
+.accordion details[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.accordion details p,
+.specs {
+    padding-bottom: var(--space-4);
+    color: var(--color-gray-600);
+    font-size: var(--text-sm);
+}
+
+.specs li {
+    display: flex;
+    gap: var(--space-3);
+    padding: 0.2rem 0;
+}
+
+.specs span {
+    min-width: 9rem;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* ---------- Relacionados ---------- */
+.related {
+    margin-top: var(--space-12);
+}
+
+.related__title {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-2xl);
+}
+
+.related__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-3);
+}
+
+@media (min-width: 900px) {
+    .related__grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-8) var(--space-4);
+    }
+}
+
+/* ---------- Barra fija (solo móvil) ---------- */
+.buy-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.06);
+    transform: translateY(100%); /* escondida abajo hasta que product.js la muestre */
+    transition: transform var(--duration) var(--ease);
+}
+
+.buy-bar.is-visible {
+    transform: translateY(0);
+}
+
+.buy-bar img {
+    width: 4.8rem;
+    height: 4.8rem;
+    object-fit: contain;
+    background: var(--color-product-bg);
+    mix-blend-mode: darken;
+}
+
+.buy-bar p {
+    flex: 1;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+}
+
+.buy-bar strong {
+    display: block;
+}
+
+.buy-bar .btn {
+    border-radius: var(--radius-pill);
+    padding: 1.2rem 2rem;
+}
+
+@media (min-width: 1024px) {
+    .buy-bar {
+        display: none; /* en escritorio la info ya es fija al lado */
+    }
+}
+
+/* ---------- Guía de tallas ---------- */
+.size-guide {
+    width: min(56rem, calc(100% - 3.2rem));
+    margin: auto;
+    padding: var(--space-6);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ::backdrop es el fondo que el navegador pone detrás de un <dialog> modal */
+.size-guide::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+.size-guide[open] {
+    animation: pop var(--duration) var(--ease);
+}
+
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.size-guide__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+}
+
+.size-guide__head h2 {
+    font-size: var(--text-2xl);
+}
+
+.size-guide table {
+    width: 100%;
+    margin-bottom: var(--space-4);
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.size-guide th,
+.size-guide td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.size-guide thead th {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.size-guide tbody tr:hover {
+    background: var(--color-surface);
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* ---------- Mini carrito (panel lateral derecho) ---------- */
+.mini-cart {
+    width: min(42rem, 100%);
+    height: 100%;
+    max-height: 100%;
+    margin: 0 0 0 auto; /* pegado a la derecha */
+    padding: var(--space-6);
+    border: 0;
+    box-shadow: var(--shadow-lg);
+}
+
+.mini-cart::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+/* Entra deslizándose desde la derecha */
+.mini-cart[open] {
+    animation: slide-in var(--duration) var(--ease);
+}
+
+@keyframes slide-in {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+}
+
+.mini-cart__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+}
+
+.mini-cart__head h2 {
+    font-size: var(--text-xl);
+}
+
+.mini-cart__ok {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    color: var(--color-success);
+    font-weight: 600;
+}
+
+.mini-cart__item {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    margin-bottom: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.mini-cart__item img {
+    width: 9.6rem;
+    height: 9.6rem;
+    object-fit: contain;
+    background: var(--color-product-bg);
+    mix-blend-mode: darken;
+}
+
+.mini-cart__name {
+    font-weight: 600;
+}
+
+.mini-cart__price {
+    margin-top: var(--space-1);
+    font-weight: 700;
+}
+
+.mini-cart__btn {
+    height: 5.2rem;
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-pill);
+}
+
+/* Deportes junto a la marca: enlaces discretos que se subrayan al pasar el mouse */
+.product__brand a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+.product__brand a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}

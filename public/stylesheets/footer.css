@@ -1,0 +1,110 @@
+/* =====================================================================
+   FOOTER: negro en columnas (marca + redes, Tienda, Marcas, Tu cuenta).
+   ===================================================================== */
+
+.site-footer {
+    margin-top: var(--space-12);
+    background: var(--color-black);
+    color: var(--color-white);
+}
+
+.site-footer__inner {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-4) var(--space-8);
+    /* En móvil: 2 columnas (la marca ocupa toda la fila de arriba) */
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.site-footer__brand {
+    grid-column: 1 / -1;
+}
+
+.site-footer__logo {
+    display: block;
+    height: 4rem;
+    mix-blend-mode: lighten; /* mismo truco que el header: funde el fondo negro del JPG */
+}
+
+.site-footer__brand p {
+    max-width: 32rem;
+    margin: var(--space-3) 0 var(--space-4);
+    color: var(--color-gray-500);
+    font-size: var(--text-sm);
+}
+
+.site-footer__col h2 {
+    margin-bottom: var(--space-3);
+    color: var(--color-gray-500);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.site-footer__col a {
+    display: inline-block;
+    padding: var(--space-1) 0;
+    color: var(--color-gray-200);
+    font-size: var(--text-sm);
+    transition: color var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+/* El enlace se ilumina y se corre un poco a la derecha */
+.site-footer__col a:hover {
+    color: var(--color-white);
+    transform: translateX(4px);
+}
+
+/* ---------- Redes sociales ---------- */
+.socials {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.socials a {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    font-size: var(--text-base);
+    transition: var(--transition);
+}
+
+/* Se invierte a blanco y sube un poco: misma idea que los botones .btn */
+.socials a:hover {
+    background: var(--color-white);
+    color: var(--color-black);
+    transform: translateY(-3px);
+}
+
+/* ---------- Franja inferior ---------- */
+.site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-4);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    color: var(--color-gray-500);
+    font-size: var(--text-xs);
+}
+
+/* Escritorio: 4 columnas, la marca más ancha */
+@media (min-width: 768px) {
+    .site-footer__inner {
+        grid-template-columns: 1.6fr repeat(4, 1fr); /* marca + Tienda, Deportes, Marcas, Tu cuenta */
+    }
+
+    .site-footer__brand {
+        grid-column: auto;
+    }
+}

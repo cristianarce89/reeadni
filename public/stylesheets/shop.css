@@ -1,0 +1,465 @@
+/* Carrito, checkout y pedidos.
+   Estilos simples y funcionales: el diseño final se hace en el paso 6 (rediseño visual). */
+
+.shop-page {
+    max-width: 110rem;
+    margin: 0 auto;
+    padding: 2rem 1.6rem 4rem;
+    font-size: 1.6rem;
+}
+
+.shop-page h1 {
+    font-size: var(--text-3xl);
+    margin-bottom: 2rem;
+}
+
+.shop-page h2 {
+    font-size: var(--text-xl);
+    margin: 1.6rem 0 1rem;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+/* Columna principal + resumen al costado (abajo en móvil) */
+.shop-layout {
+    display: grid;
+    gap: 3rem;
+}
+
+@media (min-width: 900px) {
+    .shop-layout {
+        grid-template-columns: 1fr 34rem;
+        align-items: start;
+    }
+}
+
+/* ----- Líneas del carrito / pedido ----- */
+.cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 9rem 1fr auto auto auto;
+    align-items: center;
+    gap: 1.6rem;
+    padding: 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.cart-item--readonly {
+    grid-template-columns: 9rem 1fr auto;
+}
+
+.cart-item img {
+    width: 9rem;
+    height: 9rem;
+    object-fit: contain;
+}
+
+.cart-item__name {
+    font-weight: bold;
+    color: inherit;
+}
+
+.cart-item__qty input {
+    width: 6rem;
+    padding: 0.6rem;
+    font-size: 1.5rem;
+}
+
+.cart-item__subtotal {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.icon-button {
+    background: none;
+    border: 0;
+    font-size: 1.8rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.icon-button:hover {
+    color: var(--color-error);
+}
+
+@media (max-width: 600px) {
+    .cart-item {
+        grid-template-columns: 7rem 1fr;
+    }
+
+    .cart-item img {
+        width: 7rem;
+        height: 7rem;
+    }
+}
+
+/* ----- Resumen / totales ----- */
+.summary {
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.summary__row {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.8rem 0;
+}
+
+.summary__total {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.summary__items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.8rem 0;
+}
+
+.summary__link {
+    display: block;
+    margin-top: 1.2rem;
+    text-align: center;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ----- Botones ----- */
+.btn-primary,
+.btn-secondary {
+    display: block;
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 1.4rem;
+    border: 0;
+    border-radius: var(--radius);
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.btn-secondary:hover {
+    background: var(--color-error);
+    color: var(--color-white);
+}
+
+.status-filter a {
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    border: 2px solid var(--color-text);
+}
+
+.btn-secondary {
+    background: var(--color-bg);
+    color: var(--color-error);
+    border: 2px solid var(--color-error);
+}
+
+/* ----- Checkout ----- */
+.checkout-form fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.checkout-form legend {
+    padding: 0 0.6rem;
+    font-weight: bold;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+}
+
+/* ----- Estado vacío ----- */
+.empty-state {
+    padding: 4rem 1rem;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+.empty-state .btn-primary {
+    display: inline-block;
+    width: auto;
+    padding: 1.2rem 3rem;
+}
+
+/* Etiqueta de estado con un color por estado */
+.status {
+    display: inline-block;
+    padding: 0.3rem 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 1.3rem;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+/* Estados en blanco y negro: se distinguen por relleno y borde, no por color */
+.status--pending   { background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-text); }
+.status--paid,
+.status--shipped   { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+.status--delivered { background: var(--color-text); color: var(--color-text-inverse); }
+.status--cancelled { background: var(--color-surface); color: var(--color-text-muted); text-decoration: line-through; }
+
+/* ----- Admin: filtro de estados ----- */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2rem 0;
+    font-size: 1.5rem;
+}
+
+.status-filter a {
+    padding: 0.4rem 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: inherit;
+}
+
+.status-filter [aria-current="page"] {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    border: 2px solid var(--color-text);
+}
+
+.status-form select {
+    padding: 0.4rem;
+    font-size: 1.4rem;
+}
+
+/* ----- Pasos de la compra (Carrito → Envío y pago → Confirmación) ----- */
+.checkout-steps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    counter-reset: step;
+}
+
+.checkout-steps__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-gray-500);
+}
+
+/* Línea entre pasos (no va antes del primero) */
+.checkout-steps__item + .checkout-steps__item::before {
+    content: '';
+    width: clamp(2rem, 6vw, 6rem);
+    height: 1.5px;
+    margin-right: var(--space-1);
+    background: var(--color-border);
+}
+
+.checkout-steps__dot {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: var(--text-xs);
+}
+
+.checkout-steps__item.is-done,
+.checkout-steps__item[aria-current="step"] {
+    color: var(--color-text);
+}
+
+.checkout-steps__item.is-done + .checkout-steps__item::before {
+    background: var(--color-text); /* tramo ya recorrido en negro */
+}
+
+/* Celulares muy angostos (≤ 360px): los 3 nombres no caben en una fila.
+   Se ve solo el nombre del paso actual; los otros quedan como círculo con número.
+   El texto sigue en el HTML (visually-hidden), así el lector de pantalla lo lee igual. */
+@media (max-width: 360px) {
+    .checkout-steps__item:not([aria-current="step"]) .checkout-steps__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.checkout-steps__item[aria-current="step"] .checkout-steps__dot {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-text-inverse);
+}
+
+@media (max-width: 600px) {
+    .checkout-steps {
+        font-size: var(--text-xs);
+    }
+}
+
+/* ----- Fila de pedido (Resumen y Mis pedidos) ----- */
+.order-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.order-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--space-2);
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: background var(--duration) var(--ease);
+}
+
+.order-list li:first-child .order-row {
+    border-top: 0;
+}
+
+.order-row:hover {
+    background: var(--color-surface);
+}
+
+.order-row__thumbs {
+    display: flex;
+}
+
+/* Las miniaturas se montan un poco una sobre otra */
+.order-row__thumbs img {
+    width: 5.2rem;
+    height: 5.2rem;
+    object-fit: contain;
+    border: 2px solid var(--color-bg);
+    border-radius: var(--radius);
+    background: var(--color-product-bg);
+}
+
+.order-row__thumbs img + img {
+    margin-left: -1.6rem;
+}
+
+.order-row__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 16rem;
+}
+
+.order-row__info .muted {
+    font-size: var(--text-sm);
+}
+
+.order-row__arrow {
+    color: var(--color-gray-500);
+    transition: transform var(--duration) var(--ease);
+}
+
+.order-row:hover .order-row__arrow {
+    transform: translateX(4px);
+}
+
+/* ----- Confirmación de compra ----- */
+.confirmation {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    animation: rise var(--duration-slow) var(--ease) both;
+}
+
+.confirmation > i {
+    font-size: var(--text-3xl);
+}
+
+.confirmation h2 {
+    font-size: var(--text-xl);
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- Compartido por Mi cuenta y el admin ----- */
+/* Datos en 2 columnas: <dl> = lista de "término: valor" */
+.data-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: var(--space-4) var(--space-6);
+}
+
+.data-list dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.data-list dd {
+    font-size: var(--text-base);
+}
+
+/* ---------- Detalle de pedido ---------- */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.back-link:hover {
+    color: var(--color-text);
+}
+
+.order-detail {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+@media (min-width: 1100px) {
+    .order-detail {
+        grid-template-columns: 1fr 30rem;
+        align-items: start;
+    }
+}
+
+.order-detail .panel {
+    margin-bottom: 0;
+}
+

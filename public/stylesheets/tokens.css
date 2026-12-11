@@ -1,0 +1,253 @@
+/* =====================================================================
+   TOKENS DE DISEÑO DE REEADNI
+   Todas las decisiones visuales viven aquí: colores, tipografías, tamaños,
+   sombras y animaciones. Los demás archivos SOLO usan estas variables.
+   ¿Quieres cambiar el negro de toda la tienda? Se cambia una línea aquí.
+   ===================================================================== */
+
+:root {
+    /* ---------- Colores: blanco y negro + rojo SOLO para ofertas y errores ---------- */
+    --color-black: #0a0a0a;
+    --color-white: #ffffff;
+    --color-gray-50: #f6f6f6;    /* fondos de secciones y tarjetas */
+    --color-gray-200: #e4e4e4;   /* bordes */
+    --color-gray-500: #8a8a8a;   /* textos secundarios grandes */
+    --color-gray-600: #6b6b6b;   /* textos secundarios (contraste AA sobre blanco) */
+    --color-red: #d71920;        /* descuentos, precios rebajados, errores */
+    --color-red-soft: #fdecec;
+
+    /* Roles: los componentes usan ESTOS nombres, no los colores directos */
+    --color-bg: var(--color-white);
+    --color-surface: var(--color-gray-50);
+    --color-border: var(--color-gray-200);
+    --color-text: var(--color-black);
+    --color-text-muted: var(--color-gray-600);
+    --color-text-inverse: var(--color-white);
+    --color-sale: var(--color-red);
+    --color-error: var(--color-red);
+    --color-success: #1e6b34;    /* solo en avisos de éxito (verde muy sobrio) */
+    --color-product-bg: #ecedef; /* mismo gris que el fondo de las fotos de producto: sin "recuadros" */
+
+    /* ---------- Tipografía ---------- */
+    /* Archivo para todo: los títulos usan su versión condensada y gruesa (ver h1, h2, h3) */
+    --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+    --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --display-weight: 800;
+    --display-stretch: 72%; /* 100% = ancho normal; menos = más condensada */
+
+    /* Escala de tamaños (html tiene font-size: 62.5%, así que 1rem = 10px) */
+    --text-xs: 1.2rem;
+    --text-sm: 1.4rem;
+    --text-base: 1.6rem;
+    --text-lg: 1.8rem;
+    --text-xl: 2.4rem;
+    --text-2xl: 3.2rem;
+    --text-3xl: 4.8rem;
+    --text-4xl: 6.4rem;
+
+    --tracking-display: -0.01em; /* las letras condensadas y gruesas se ven mejor un poco juntas */
+
+    /* ---------- Espacios, bordes y sombras ---------- */
+    --space-1: 0.4rem;
+    --space-2: 0.8rem;
+    --space-3: 1.2rem;
+    --space-4: 1.6rem;
+    --space-6: 2.4rem;
+    --space-8: 3.2rem;
+    --space-12: 4.8rem;
+
+    --radius-sm: 0.4rem;
+    --radius: 0.8rem;
+    --radius-lg: 1.6rem;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+    --shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+    --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.14);
+
+    /* ---------- Animaciones: UNA duración y UNA curva para todo el sitio ---------- */
+    --duration-fast: 150ms;   /* cambios de color (enlaces, bordes) */
+    --duration: 250ms;        /* casi todo: botones, tarjetas, menús */
+    --duration-slow: 400ms;   /* zoom de imágenes, paneles grandes */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* arranca rápido y frena suave */
+
+    --transition: all var(--duration) var(--ease);
+    --lift: translateY(-4px);  /* cuánto "sube" una tarjeta al pasar el mouse */
+    --zoom: scale(1.05);       /* cuánto crece una imagen al pasar el mouse */
+}
+
+/* =====================================================================
+   ESTILOS BASE (elementos HTML sin clase)
+   ===================================================================== */
+
+/* Reset mínimo (antes vivía en header.css y se repetía en otros archivos) */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* el padding y el borde no agrandan las cajas */
+}
+
+ul, ol {
+    list-style: none;
+}
+
+html {
+    font-size: 62.5%; /* 1rem = 10px: más fácil calcular (1.6rem = 16px) */
+}
+
+img {
+    max-width: 100%;
+}
+
+/* El atributo hidden debe ganar SIEMPRE: sin esto, una clase con display (ej: .btn con
+   inline-flex) lo anula y el elemento "oculto" se sigue viendo */
+[hidden] {
+    display: none !important;
+}
+
+button, input, select, textarea {
+    font: inherit; /* los formularios no heredan la fuente por defecto */
+    color: inherit;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    /* Si una fuente no trae negrita o cursiva, el navegador la "inventa" deformando las
+       letras (faux bold). Archivo trae todos los pesos, pero así nos protegemos igual */
+    font-synthesis: none;
+}
+
+/* Títulos en mayúsculas y minúsculas normales (sin text-transform): más fáciles de leer */
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease), opacity var(--duration-fast) var(--ease);
+}
+
+/* Anillo de foco visible SOLO al navegar con teclado (no al hacer clic) */
+:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+/* Accesibilidad: si la persona pidió "reducir movimiento" en su sistema,
+   apagamos animaciones y transiciones en TODO el sitio */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =====================================================================
+   BOTONES: un solo sistema para toda la tienda
+   Uso: <a class="btn">…</a> · <button class="btn btn--outline">…</button>
+   ===================================================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 1.2rem 2.4rem;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius);
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+/* Hover: el botón negro se "invierte" a blanco con borde negro */
+.btn:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn--outline {
+    background: transparent;
+    color: var(--color-text);
+}
+
+.btn--outline:hover {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+}
+
+.btn--block {
+    width: 100%;
+}
+
+.btn--pill {
+    border-radius: var(--radius-pill);
+}
+
+.btn--sm {
+    padding: 0.7rem 1.4rem;
+    font-size: var(--text-xs);
+}
+
+/* Acción destructiva (eliminar): borde y texto rojos, se rellena de rojo al pasar el mouse */
+.btn--danger {
+    border-color: var(--color-error);
+    color: var(--color-error);
+}
+
+.btn--danger:hover {
+    background: var(--color-error);
+    color: var(--color-white);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Precio rebajado y % de descuento (el único lugar con rojo además de errores) */
+.price-sale {
+    color: var(--color-sale);
+    font-weight: 700;
+}
+
+.price-before {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+}
+
+.badge-sale {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-sale);
+    color: var(--color-white);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}

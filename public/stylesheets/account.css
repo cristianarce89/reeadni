@@ -1,0 +1,240 @@
+/* =====================================================================
+   MI CUENTA: menú lateral + contenido (Resumen, Mis pedidos, Mis datos).
+   Reemplaza a users/users.css (tarjeta azul con texto rosado).
+   ===================================================================== */
+
+.account {
+    display: grid;
+    /* minmax(0, 1fr): la columna nunca crece más que la pantalla. Sin esto, la columna
+       implícita es "auto" y se estira hasta el contenido más ancho (las pestañas en una
+       sola línea), y toda la página se salía de lado en celular. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    max-width: 128rem;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4) 0;
+}
+
+@media (min-width: 900px) {
+    .account {
+        grid-template-columns: 26rem 1fr;
+        gap: var(--space-12);
+        align-items: start;
+    }
+}
+
+.account__content {
+    min-width: 0; /* deja que el contenido se encoja dentro de la grilla (evita desbordes) */
+}
+
+.account__title {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-3xl);
+}
+
+/* ---------- Menú lateral ---------- */
+.account-nav__hello {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.account-nav__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: 50%;
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight);
+    object-fit: cover;
+}
+
+.account-nav__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    line-height: 1.1;
+}
+
+.account-nav__email {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    word-break: break-all;
+}
+
+.account-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.account-nav__list a,
+.account-nav__list button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    font-size: var(--text-base);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.account-nav__list i {
+    width: 1.8rem;
+}
+
+.account-nav__list a:hover,
+.account-nav__list button:hover {
+    background: var(--color-surface);
+}
+
+.account-nav__list a[aria-current="page"] {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+}
+
+/* En escritorio las dos listas se ven como una sola: solo un pequeño espacio entre ellas */
+.account-nav__list--extra {
+    margin-top: var(--space-1);
+}
+
+/* Celular y tablet: barra de pestañas, igual que en el panel admin.
+   Las 4 secciones siempre a la vista en 4 columnas iguales (ícono arriba, texto abajo);
+   "Administrar tienda" y "Cerrar sesión" en una fila pequeña debajo. Nada queda escondido. */
+@media (max-width: 899px) {
+    .account-nav__list--main {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .account-nav__list--main a {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: var(--space-2) 0; /* sin relleno lateral: "Mis pedidos" cabe en una línea a 320px */
+        font-size: var(--text-xs);
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .account-nav__list--main i {
+        width: auto;
+        font-size: 1.6rem;
+    }
+
+    .account-nav__list--extra {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: var(--space-2);
+    }
+
+    .account-nav__list--extra a,
+    .account-nav__list--extra button {
+        gap: var(--space-2);
+        width: auto;
+        padding: var(--space-1) var(--space-2);
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+    }
+
+    .account-nav__list--extra i {
+        width: auto;
+    }
+}
+
+/* ---------- Cifras del resumen ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.stat {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.stat span {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.stat strong {
+    display: block;
+    margin-top: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+}
+
+/* ---------- Paneles ---------- */
+.panel {
+    margin-bottom: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-4);
+}
+
+.panel__head h2,
+.panel__title {
+    font-family: var(--font-body);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-stretch: 100%;
+    letter-spacing: 0;
+}
+
+.panel__title {
+    margin-bottom: var(--space-4);
+}
+
+.panel__head .text-link {
+    font-size: var(--text-sm);
+}
+
+.order-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.order-head .account__title {
+    margin-bottom: 0;
+}
+
+.account .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+/* Los botones dentro de los formularios de la cuenta llevan bordes redondeados */
+.account form .btn {
+    border-radius: var(--radius-pill);
+}
