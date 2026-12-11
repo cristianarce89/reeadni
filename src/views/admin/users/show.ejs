@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'users' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <a href="/admin/users" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Usuarios</a>
+        <header class="admin__head">
+            <div class="user-head">
+                <% if (user.image) { %>
+                    <img src="<%= user.image %>" alt="" class="avatar avatar--lg">
+                <% } else { %>
+                    <span class="avatar avatar--lg" aria-hidden="true"><%= user.name.charAt(0).toUpperCase() %></span>
+                <% } %>
+                <div>
+                    <h1 class="admin__title"><%= user.name %></h1>
+                    <span class="role-pill <%= user.isAdmin ? 'role-pill--admin' : '' %>"><%= user.isAdmin ? 'Administrador' : 'Cliente' %></span>
+                </div>
+            </div>
+            <div class="admin__actions">
+                <a href="/admin/users/<%= user.id %>/edit" class="btn btn--pill"><i class="fa-solid fa-pen" aria-hidden="true"></i> Editar</a>
+                <% if (user.id !== currentUser.id) { %>
+                    <form action="/admin/users/<%= user.id %>?_method=DELETE" method="POST"
+                          data-confirm="¿Seguro que quieres borrar a <%= user.name %>?">
+                        <button type="submit" class="btn btn--outline btn--pill btn--danger">Eliminar</button>
+                    </form>
+                <% } %>
+            </div>
+        </header>
+
+        <div class="admin-grid">
+            <section class="admin-card">
+                <h2 class="admin-card__title">Datos</h2>
+                <dl class="data-list">
+                    <div><dt>Correo</dt><dd><%= user.email %></dd></div>
+                    <div><dt>Teléfono</dt><dd><%= user.cellphone %></dd></div>
+                    <div><dt>Dirección</dt><dd><%= user.address %></dd></div>
+                    <div><dt>Cliente desde</dt><dd><%= user.createdAt.toLocaleDateString('es-CO', { dateStyle: 'long' }) %></dd></div>
+                </dl>
+            </section>
+
+            <section class="admin-card">
+                <h2 class="admin-card__title">Pedidos (<%= orders.length %>)</h2>
+                <% if (orders.length === 0) { %>
+                    <p class="muted">Este usuario aún no ha comprado.</p>
+                <% } else { %>
+                    <ul class="order-list">
+                        <% orders.forEach(order => { %>
+                            <li><%- include('../../partials/orderRow', { order }) %></li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </section>
+        </div>
+    </main>
+
+    <script src="/javascripts/confirm-submit.js"></script>
+</body>
+
+</html>

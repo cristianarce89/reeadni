@@ -1,0 +1,27 @@
+<%#
+  Uso: include('../partials/head', { styles: ['productList.css'] })
+  - title: viene del controlador (res.render(..., { title }))
+  - styles: hojas de estilo propias de la página, dentro de /stylesheets
+%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= locals.title || 'ReeadNi' %></title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<%# Tipografía del sitio: Archivo, una fuente VARIABLE. Un solo archivo trae todos los grosores
+    (wght 400-900) y anchos (wdth 62-125%): títulos condensados y textos normales.
+    display=swap muestra el texto con una fuente del sistema mientras descarga %>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+
+<%# Font Awesome gratuito por CDN (antes había 3 versiones distintas mezcladas) %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<%# El orden importa: primero los tokens (variables), luego lo que los usa %>
+<link rel="stylesheet" href="/stylesheets/tokens.css">
+<link rel="stylesheet" href="/stylesheets/base.css">
+<link rel="stylesheet" href="/stylesheets/header.css">
+<link rel="stylesheet" href="/stylesheets/footer.css">
+<% (locals.styles || []).forEach(style => { %>
+<link rel="stylesheet" href="/stylesheets/<%= style %>">
+<% }) %>

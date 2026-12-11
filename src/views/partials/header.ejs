@@ -1,0 +1,166 @@
+<%#
+  Header único para móvil y escritorio (antes eran 2 bloques HTML distintos).
+  - En escritorio: logo · categorías · búsqueda · cuenta · carrito.
+  - En móvil: el menú se abre como un panel lateral (botón hamburguesa) y la búsqueda
+    se despliega debajo de la barra (botón lupa). Lo controla /javascripts/header.js.
+%>
+<% const categories = locals.nav?.categories || [] %>
+<% const brands = locals.nav?.brands || [] %>
+<% const sports = locals.nav?.sports || [] %>
+<% const isActive = path => currentPath === path %>
+
+<% if (site.announcement) { %>
+    <div class="announcement"><%= site.announcement %></div>
+<% } %>
+
+<header class="site-header" data-site-header>
+    <div class="site-header__bar">
+        <%# aria-expanded le dice al lector de pantalla si el menú está abierto o cerrado %>
+        <button type="button" class="icon-btn site-header__burger" aria-label="Abrir menú"
+                aria-controls="mobile-menu" aria-expanded="false" data-menu-open>
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <%# Lupa (solo móvil) junto a la hamburguesa: 2 íconos a cada lado del logo centrado.
+            Con 1 a la izquierda y 3 a la derecha, en celulares de 320-375px chocaba con el logo. %>
+        <button type="button" class="icon-btn site-header__search-toggle" aria-label="Buscar"
+                aria-controls="site-search" aria-expanded="false" data-search-toggle>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </button>
+
+        <a href="/" class="site-header__logo" aria-label="<%= site.name %> - inicio">
+            <img src="<%= site.logos.light %>" alt="<%= site.name %>">
+        </a>
+
+        <nav class="main-nav" aria-label="Categorías">
+            <ul>
+                <% categories.forEach(category => { %>
+                    <li><a class="nav-link" href="/products?category=<%= category.slug %>"><%= category.name %></a></li>
+                <% }) %>
+                <%# Deportes: mismo desplegable que Marcas %>
+                <li class="dropdown">
+                    <a class="nav-link" href="/products" aria-haspopup="true">
+                        Deportes <i class="fa-solid fa-chevron-down nav-link__chevron" aria-hidden="true"></i>
+                    </a>
+                    <ul class="dropdown__menu">
+                        <% sports.forEach(sport => { %>
+                            <li><a href="/products?sport=<%= sport.slug %>"><%= sport.name %></a></li>
+                        <% }) %>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <%# :focus-within abre el submenú también con el teclado (Tab), no solo con el mouse %>
+                    <a class="nav-link" href="/products" aria-haspopup="true">
+                        Marcas <i class="fa-solid fa-chevron-down nav-link__chevron" aria-hidden="true"></i>
+                    </a>
+                    <ul class="dropdown__menu">
+                        <li><a href="/products">Todas las marcas</a></li>
+                        <% brands.forEach(brand => { %>
+                            <li><a href="/products?brand=<%= brand.slug %>"><%= brand.name %></a></li>
+                        <% }) %>
+                    </ul>
+                </li>
+                <li><a class="nav-link nav-link--sale" href="/products?sale=1">Ofertas</a></li>
+            </ul>
+        </nav>
+
+        <div class="site-header__actions">
+            <form class="search" action="/products" method="GET" role="search" id="site-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <label class="visually-hidden" for="search-input">Buscar productos</label>
+                <input type="search" id="search-input" name="q" placeholder="Buscar"
+                       value="<%= locals.filters?.search || '' %>" autocomplete="off">
+            </form>
+
+            <%# Menú de cuenta: cambia según haya sesión o no %>
+            <div class="dropdown dropdown--right">
+                <a class="icon-btn" href="<%= locals.currentUser ? '/users/profile' : '/users/login' %>"
+                   aria-label="<%= locals.currentUser ? 'Mi cuenta' : 'Iniciar sesión' %>" aria-haspopup="true">
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                </a>
+                <ul class="dropdown__menu">
+                    <% if (locals.currentUser) { %>
+                        <li class="dropdown__title">Hola, <%= currentUser.name.split(' ')[0] %></li>
+                        <li><a href="/users/profile">Mi cuenta</a></li>
+                        <li><a href="/orders">Mis pedidos</a></li>
+                        <% if (currentUser.isAdmin) { %>
+                            <li><a href="/admin">Administrar</a></li>
+                        <% } %>
+                        <li>
+                            <%# Cerrar sesión cambia el estado del servidor: por eso es POST y no un enlace %>
+                            <form action="/users/logout" method="POST">
+                                <button type="submit">Cerrar sesión</button>
+                            </form>
+                        </li>
+                    <% } else { %>
+                        <li><a href="/users/login">Iniciar sesión</a></li>
+                        <li><a href="/users/register">Crear cuenta</a></li>
+                    <% } %>
+                </ul>
+            </div>
+
+            <%# Me gusta: el contador lo actualiza favorites.js sin recargar (data-fav-count) %>
+            <a class="icon-btn" href="/favorites" aria-label="Me gusta (<%= locals.favoritesCount || 0 %> productos)" data-fav-link>
+                <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                <span class="cart-badge" data-fav-count <%= locals.favoritesCount > 0 ? '' : 'hidden' %>><%= locals.favoritesCount || 0 %></span>
+            </a>
+
+            <a class="icon-btn" href="/cart" aria-label="Carrito (<%= locals.cartCount || 0 %> productos)">
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                <% if (locals.cartCount > 0) { %><span class="cart-badge"><%= cartCount %></span><% } %>
+            </a>
+        </div>
+    </div>
+</header>
+
+<%# ===== Panel lateral del menú en móvil ===== %>
+<div class="drawer-overlay" data-menu-close></div>
+<nav class="drawer" id="mobile-menu" aria-label="Menú principal" data-drawer>
+    <div class="drawer__head">
+        <img src="<%= site.logos.dark %>" alt="<%= site.name %>" class="drawer__logo">
+        <button type="button" class="icon-btn" aria-label="Cerrar menú" data-menu-close>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <%# Primero los deportes y luego para quién (Hombre, Mujer, Niños) %>
+    <ul class="drawer__list">
+        <% sports.forEach(sport => { %>
+            <li><a href="/products?sport=<%= sport.slug %>"><%= sport.name %></a></li>
+        <% }) %>
+        <% categories.forEach(category => { %>
+            <li><a href="/products?category=<%= category.slug %>"><%= category.name %></a></li>
+        <% }) %>
+        <li><a href="/products">Todos los productos</a></li>
+        <li><a href="/products?sale=1" class="drawer__sale">Ofertas</a></li>
+    </ul>
+
+    <p class="drawer__label">Marcas</p>
+    <ul class="drawer__list drawer__list--small">
+        <% brands.forEach(brand => { %>
+            <li><a href="/products?brand=<%= brand.slug %>"><%= brand.name %></a></li>
+        <% }) %>
+    </ul>
+
+    <p class="drawer__label">Tu cuenta</p>
+    <ul class="drawer__list drawer__list--small">
+        <li><a href="/favorites">Me gusta</a></li>
+        <% if (locals.currentUser) { %>
+            <li><a href="/users/profile">Mi cuenta</a></li>
+            <li><a href="/orders">Mis pedidos</a></li>
+            <% if (currentUser.isAdmin) { %><li><a href="/admin">Administrar</a></li><% } %>
+            <li>
+                <form action="/users/logout" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </li>
+        <% } else { %>
+            <li><a href="/users/login">Iniciar sesión</a></li>
+            <li><a href="/users/register">Crear cuenta</a></li>
+        <% } %>
+    </ul>
+</nav>
+
+<%- include('flash') %>
+<script src="/javascripts/header.js" defer></script>
+<script src="/javascripts/favorites.js" defer></script>

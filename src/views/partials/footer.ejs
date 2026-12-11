@@ -1,0 +1,76 @@
+<%#
+  Footer en columnas. Categorías y marcas salen de la base (res.locals.nav):
+  si el admin agrega una marca, aparece aquí sola. Las redes vienen de src/config/site.js.
+  Antes: "Noticias", "Empleos", "Inversiones"... eran textos que no llevaban a ningún lado.
+%>
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <div class="site-footer__brand">
+            <a href="/" aria-label="<%= site.name %> - inicio">
+                <img src="<%= site.logos.light %>" alt="<%= site.name %>" class="site-footer__logo">
+            </a>
+            <p><%= site.tagline %></p>
+            <% if (site.socials.length > 0) { %>
+                <ul class="socials" aria-label="Redes sociales">
+                    <% site.socials.forEach(social => { %>
+                        <li>
+                            <a href="<%= social.url %>" aria-label="<%= site.name %> en <%= social.name %>"
+                               <%- social.url.startsWith('http') ? 'target="_blank" rel="noopener"' : '' %>>
+                                <i class="fa-brands <%= social.icon %>" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } %>
+        </div>
+
+        <nav class="site-footer__col" aria-label="Tienda">
+            <h2>Tienda</h2>
+            <ul>
+                <% (locals.nav?.categories || []).forEach(category => { %>
+                    <li><a href="/products?category=<%= category.slug %>"><%= category.name %></a></li>
+                <% }) %>
+                <li><a href="/products?sale=1">Ofertas</a></li>
+            </ul>
+        </nav>
+
+        <nav class="site-footer__col" aria-label="Deportes">
+            <h2>Deportes</h2>
+            <ul>
+                <% (locals.nav?.sports || []).forEach(sport => { %>
+                    <li><a href="/products?sport=<%= sport.slug %>"><%= sport.name %></a></li>
+                <% }) %>
+            </ul>
+        </nav>
+
+        <nav class="site-footer__col" aria-label="Marcas">
+            <h2>Marcas</h2>
+            <ul>
+                <% (locals.nav?.brands || []).forEach(brand => { %>
+                    <li><a href="/products?brand=<%= brand.slug %>"><%= brand.name %></a></li>
+                <% }) %>
+            </ul>
+        </nav>
+
+        <nav class="site-footer__col" aria-label="Tu cuenta">
+            <h2>Tu cuenta</h2>
+            <ul>
+                <% if (locals.currentUser) { %>
+                    <li><a href="/users/profile">Mi cuenta</a></li>
+                    <li><a href="/orders">Mis pedidos</a></li>
+                <% } else { %>
+                    <li><a href="/users/login">Iniciar sesión</a></li>
+                    <li><a href="/users/register">Crear cuenta</a></li>
+                <% } %>
+                <li><a href="/favorites">Me gusta</a></li>
+                <li><a href="/cart">Carrito</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+        <%# El año se calcula solo %>
+        <p>© <%= new Date().getFullYear() %> <%= site.name %> · Colombia</p>
+        <p>Proyecto académico: no se realizan cobros reales.</p>
+    </div>
+</footer>

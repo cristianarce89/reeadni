@@ -1,0 +1,7 @@
+<%# Aviso de una sola vez (lo arma req.flash en el controlador). role="status" hace que
+    los lectores de pantalla lo anuncien sin que el usuario tenga que buscarlo. %>
+<% if (locals.flash) { %>
+    <div class="flash flash--<%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>">
+        <%= flash.message %>
+    </div>
+<% } %>

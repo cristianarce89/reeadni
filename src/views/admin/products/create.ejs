@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'products' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <a href="/admin/products" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Productos</a>
+        <header class="admin__head">
+            <h1 class="admin__title">Nuevo producto</h1>
+        </header>
+        <%- include('_form', { action: '/admin/products', method: 'POST', submitLabel: 'Crear producto' }) %>
+    </main>
+
+    <script src="/javascripts/image-preview.js"></script>
+</body>
+
+</html>

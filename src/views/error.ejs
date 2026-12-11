@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('partials/head') %>
+    <style>
+        .error-page { text-align: center; padding: 8rem 2rem; font-family: var(--texto-principal, sans-serif); }
+        .error-page h1 { font-size: 8rem; margin: 0; }
+        .error-page p { font-size: 2rem; margin: 1rem 0 3rem; }
+        .error-page a { font-size: 1.6rem; text-decoration: underline; }
+        .error-page pre { text-align: left; font-size: 1.2rem; overflow: auto; background: #f4f4f4; padding: 2rem; margin-top: 3rem; }
+    </style>
+</head>
+
+<body>
+    <%- include('partials/header') %>
+
+    <main class="error-page">
+        <h1><%= status %></h1>
+        <p><%= message %></p>
+        <a href="/">Volver al inicio</a>
+
+        <%# Solo en desarrollo: el detalle técnico para depurar %>
+        <% if (stack) { %>
+            <pre><%= stack %></pre>
+        <% } %>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+
+</html>

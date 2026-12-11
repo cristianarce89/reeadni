@@ -1,0 +1,207 @@
+<%#
+  Formulario de producto compartido por "crear" y "editar".
+  Parámetros: action (URL), method ('POST' o 'PUT'), submitLabel, product (solo en editar)
+  Opciones desde la base de datos: categories, brands, sizes
+  Los valores vienen de `old`: en editar arranca con los datos del producto,
+  y si hay errores trae lo que el usuario escribió.
+%>
+<% const formAction = method === 'PUT' ? `${action}?_method=PUT` : action %>
+<% const isSelected = (field, value) => String(old[field]) === String(value) ? 'selected' : '' %>
+<% const stockFor = sizeId => old.stock?.[sizeId] ?? '' %>
+
+<form action="<%= formAction %>" method="POST" enctype="multipart/form-data" class="product-form" novalidate>
+    <div class="product-form__main">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Información</h2>
+            <div class="field">
+                <label for="name">Nombre del producto</label>
+                <input type="text" id="name" name="name" value="<%= old.name ?? '' %>" maxlength="100" required>
+                <%- include('../../partials/fieldError', { field: 'name' }) %>
+            </div>
+            <div class="field">
+                <label for="description">Descripción</label>
+                <textarea id="description" name="description" rows="4" maxlength="1000" required><%= old.description ?? '' %></textarea>
+                <%- include('../../partials/fieldError', { field: 'description' }) %>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="categoryId">Categoría</label>
+                    <select name="categoryId" id="categoryId" required>
+                        <option value="">Selecciona…</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category.id %>" <%= isSelected('categoryId', category.id) %>><%= category.name %></option>
+                        <% }) %>
+                    </select>
+                    <%- include('../../partials/fieldError', { field: 'categoryId' }) %>
+                </div>
+                <div class="field">
+                    <label for="brandId">Marca</label>
+                    <select name="brandId" id="brandId" required>
+                        <option value="">Selecciona…</option>
+                        <% brands.forEach(brand => { %>
+                            <option value="<%= brand.id %>" <%= isSelected('brandId', brand.id) %>><%= brand.name %></option>
+                        <% }) %>
+                    </select>
+                    <%- include('../../partials/fieldError', { field: 'brandId' }) %>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="color">Color</label>
+                    <input type="text" id="color" name="color" value="<%= old.color ?? '' %>" maxlength="30" required>
+                    <%- include('../../partials/fieldError', { field: 'color' }) %>
+                </div>
+                <div class="field">
+                    <label for="rating">Calificación</label>
+                    <select id="rating" name="rating" required>
+                        <% [5, 4, 3, 2, 1].forEach(n => { %>
+                            <option value="<%= n %>" <%= isSelected('rating', n) %>><%= '★'.repeat(n) %><%= '☆'.repeat(5 - n) %> (<%= n %>)</option>
+                        <% }) %>
+                    </select>
+                    <%- include('../../partials/fieldError', { field: 'rating' }) %>
+                </div>
+            </div>
+            <%# Tipo: casillas con el mismo name, se pueden marcar varias (muchos a muchos) %>
+            <% const chosenSports = [].concat(old.sportIds || []).map(String) %>
+            <fieldset class="field sport-checks">
+                <legend>Tipo <span class="muted">(opcional: puede ser más de uno)</span></legend>
+                <div class="sport-checks__list">
+                    <% (locals.sports || []).forEach(sport => { %>
+                        <label class="check">
+                            <input type="checkbox" name="sportIds" value="<%= sport.id %>"
+                                   <%= chosenSports.includes(String(sport.id)) ? 'checked' : '' %>>
+                            <%= sport.name %>
+                        </label>
+                    <% }) %>
+                </div>
+            </fieldset>
+
+            <%# <datalist>: sugerencias mientras escribes, pero se puede escribir un código nuevo %>
+            <div class="field">
+                <label for="styleCode">Código de modelo <span class="muted">(opcional)</span></label>
+                <input type="text" id="styleCode" name="styleCode" value="<%= old.styleCode ?? '' %>"
+                       maxlength="40" list="style-codes" autocomplete="off" placeholder="Ej: ADI-PERF">
+                <datalist id="style-codes">
+                    <% (locals.styleCodes || []).forEach(code => { %><option value="<%= code %>"><% }) %>
+                </datalist>
+                <p class="field__hint">Usa el mismo código en todos los colores de un mismo tenis: aparecerán juntos en la sección "Colores" del producto.</p>
+                <%- include('../../partials/fieldError', { field: 'styleCode' }) %>
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Precio</h2>
+            <div class="field-row">
+                <div class="field">
+                    <label for="price">Precio de venta</label>
+                    <input type="number" id="price" name="price" value="<%= old.price ?? '' %>" min="1" step="100" required inputmode="numeric">
+                    <%- include('../../partials/fieldError', { field: 'price' }) %>
+                </div>
+                <div class="field">
+                    <label for="compareAtPrice">Precio anterior <span class="muted">(opcional)</span></label>
+                    <input type="number" id="compareAtPrice" name="compareAtPrice" value="<%= old.compareAtPrice ?? '' %>" min="1" step="100" inputmode="numeric">
+                    <p class="field__hint">Si lo llenas, el producto aparece en Ofertas con su % de descuento.</p>
+                    <%- include('../../partials/fieldError', { field: 'compareAtPrice' }) %>
+                </div>
+            </div>
+        </section>
+
+        <%# Una casilla de stock por talla. Vacía o 0 = la talla no está disponible %>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Stock por talla</h2>
+            <p class="field__hint">Unidades disponibles de cada talla. Vacío o 0 = no disponible.</p>
+            <div class="stock-grid">
+                <% sizes.forEach(size => { %>
+                    <label class="stock-grid__item">
+                        <span><%= size.value %></span>
+                        <input type="number" name="stock[<%= size.id %>]" value="<%= stockFor(size.id) %>" min="0" placeholder="0" inputmode="numeric"
+                               aria-label="Unidades en talla <%= size.value %>">
+                    </label>
+                <% }) %>
+            </div>
+            <%- include('../../partials/fieldError', { field: 'stock' }) %>
+        </section>
+    </div>
+
+    <aside class="product-form__side">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Imagen</h2>
+            <input type="file" id="image" name="image" accept="image/*" hidden>
+            <%# image-preview.js reemplaza el contenido del botón por la imagen elegida %>
+            <button type="button" class="image-drop" data-image-picker="image">
+                <% if (locals.product?.image) { %>
+                    <img src="<%= product.image %>" alt="Imagen actual de <%= product.name %>">
+                <% } else { %>
+                    <i class="fa-regular fa-image" aria-hidden="true"></i>
+                    <span>Elegir imagen</span>
+                    <small class="muted">JPG o PNG · máximo 2 MB</small>
+                <% } %>
+            </button>
+            <%- include('../../partials/fieldError', { field: 'image' }) %>
+        </section>
+
+        <%# ===== Más fotos: tomas que aparecen como miniaturas debajo de la foto grande ===== %>
+        <% const gallery = (locals.product?.images || []).filter(image => image.kind === 'gallery') %>
+        <% const spin = (locals.product?.images || []).filter(image => image.kind === 'spin') %>
+        <% const marked = [].concat(old.removeImageIds || []).map(String) %>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Más fotos <span class="muted">(opcional)</span></h2>
+            <% if (gallery.length > 0) { %>
+                <%# Cada foto actual con su casilla "quitar": se borra al guardar %>
+                <ul class="extra-photos">
+                    <% gallery.forEach(image => { %>
+                        <li>
+                            <label class="extra-photo">
+                                <img src="<%= image.url %>" alt="">
+                                <span><input type="checkbox" name="removeImageIds" value="<%= image.id %>"
+                                       <%= marked.includes(String(image.id)) ? 'checked' : '' %>> Quitar</span>
+                            </label>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } %>
+            <div class="field">
+                <label for="gallery">Agregar tomas</label>
+                <input type="file" id="gallery" name="gallery" accept="image/*" multiple>
+                <p class="field__hint">Suela, talón, vista de arriba... Hasta 8 fotos (2 MB cada una).</p>
+                <%- include('../../partials/fieldError', { field: 'gallery' }) %>
+            </div>
+        </section>
+
+        <%# ===== Giro 360°: secuencia de fotos alrededor del tenis ===== %>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Giro 360° <span class="muted">(opcional)</span></h2>
+            <% if (spin.length > 0) { %>
+                <div class="spin-current">
+                    <img src="<%= spin[0].url %>" alt="">
+                    <div>
+                        <p><strong><%= spin.length %> cuadros</strong> cargados</p>
+                        <label><input type="checkbox" name="removeSpin" value="1"> Quitar el 360°</label>
+                    </div>
+                </div>
+            <% } %>
+            <div class="field">
+                <label for="spin"><%= spin.length > 0 ? 'Reemplazar secuencia' : 'Subir secuencia' %></label>
+                <input type="file" id="spin" name="spin" accept="image/*" multiple>
+                <p class="field__hint">Entre 12 y 36 fotos por fila, tomadas girando el tenis, con el mismo fondo y encuadre.
+                    Nómbralas en orden (giro-01.jpg, giro-02.jpg...): se ordenan por nombre.</p>
+            </div>
+            <div class="field">
+                <label for="spinRows">Filas (alturas de cámara)</label>
+                <select id="spinRows" name="spinRows">
+                    <% [1, 2, 3, 4, 5].forEach(n => { %>
+                        <option value="<%= n %>" <%= Number(old.spinRows || 1) === n ? 'selected' : '' %>><%= n === 1 ? '1 · solo gira en horizontal' : `${n} · también se inclina en vertical` %></option>
+                    <% }) %>
+                </select>
+                <p class="field__hint">Con varias filas, sube primero todas las fotos de la vista más alta, luego la siguiente,
+                    y así hasta la suela (giro-f1-01, giro-f1-02... giro-f2-01...). Cada fila debe tener la misma cantidad.</p>
+                <%- include('../../partials/fieldError', { field: 'spinRows' }) %>
+            </div>
+        </section>
+
+        <div class="product-form__actions">
+            <button type="submit" class="btn btn--block btn--pill"><%= submitLabel %></button>
+            <a href="/admin/products" class="btn btn--outline btn--block btn--pill">Cancelar</a>
+        </div>
+    </aside>
+</form>

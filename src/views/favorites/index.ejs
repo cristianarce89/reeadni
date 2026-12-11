@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['catalog.css', 'account.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Con sesión, "Me gusta" es una sección más de Mi cuenta: se ve con el mismo menú
+      (Resumen · Mis pedidos · Me gusta · Mis datos) para moverse entre ellas sin el menú hamburguesa.
+      Sin sesión (invitado) no hay cuenta: se muestra como página suelta.
+      El contenido es el mismo en los dos casos; solo cambia lo que lo envuelve.
+    %>
+    <% const inAccount = Boolean(locals.currentUser) %>
+
+    <% if (inAccount) { %>
+    <main class="account">
+        <%- include('../partials/accountNav', { active: 'favorites' }) %>
+        <div class="account__content">
+    <% } else { %>
+    <main class="favorites">
+    <% } %>
+
+        <header class="favorites__head">
+            <h1 class="favorites__title">Me gusta</h1>
+            <p class="muted" data-fav-summary>
+                <%= products.length %> <%= products.length === 1 ? 'producto' : 'productos' %>
+            </p>
+        </header>
+
+        <%# Sin cuenta los favoritos viven en la sesión: se pierden al cerrar el navegador %>
+        <% if (!inAccount && products.length > 0) { %>
+            <p class="favorites__notice" data-fav-notice>
+                <i class="fa-regular fa-bookmark" aria-hidden="true"></i>
+                <span><a href="/users/login">Inicia sesión</a> o <a href="/users/register">crea una cuenta</a>
+                para guardar tu lista y verla desde cualquier dispositivo.</span>
+            </p>
+        <% } %>
+
+        <%# hidden: el estado vacío existe siempre; favorites.js lo muestra si quitas el último %>
+        <div class="empty-state favorites__empty <%= inAccount ? 'panel' : '' %>" data-fav-empty <%= products.length > 0 ? 'hidden' : '' %>>
+            <i class="fa-regular fa-heart fa-3x" aria-hidden="true"></i>
+            <p>Todavía no tienes productos en Me gusta.<br>Toca el corazón de cualquier tenis para guardarlo aquí.</p>
+            <a href="/products" class="btn">Ver productos</a>
+        </div>
+
+        <% if (products.length > 0) { %>
+            <%# data-fav-list: al desmarcar un corazón aquí, la tarjeta sale de la lista.
+                --account: dentro de Mi cuenta hay menos ancho (está el menú), van 3 por fila y no 4 %>
+            <ul class="product-grid favorites__grid <%= inAccount ? 'favorites__grid--account' : '' %>" data-fav-list>
+                <% products.forEach(product => { %>
+                    <li><%- include('../partials/productCard', { product }) %></li>
+                <% }) %>
+            </ul>
+        <% } %>
+
+    <% if (inAccount) { %>
+        </div>
+    <% } %>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

@@ -1,0 +1,42 @@
+<%#
+  Menú lateral del panel de administración (reemplaza al header de la tienda en /admin).
+  Uso: include('../../partials/adminNav', { active: 'dashboard' | 'products' | 'orders' | 'users' })
+  pendingOrders lo carga un middleware en adminRoutes.js
+%>
+<% const links = [
+     { key: 'dashboard', url: '/admin', icon: 'fa-chart-simple', label: 'Resumen' },
+     { key: 'products', url: '/admin/products', icon: 'fa-shoe-prints', label: 'Productos' },
+     { key: 'orders', url: '/admin/orders', icon: 'fa-box', label: 'Pedidos', badge: locals.pendingOrders },
+     { key: 'users', url: '/admin/users', icon: 'fa-users', label: 'Usuarios' }
+   ] %>
+<aside class="admin-nav">
+    <a href="/admin" class="admin-nav__logo" aria-label="Panel de <%= site.name %>">
+        <img src="<%= site.logos.light %>" alt="<%= site.name %>">
+        <span>Admin</span>
+    </a>
+
+    <nav aria-label="Administración">
+        <p class="admin-nav__label">Gestión</p>
+        <ul class="admin-nav__list admin-nav__list--main">
+            <% links.forEach(link => { %>
+                <li>
+                    <a href="<%= link.url %>" <%- active === link.key ? 'aria-current="page"' : '' %>>
+                        <i class="fa-solid <%= link.icon %>" aria-hidden="true"></i> <%= link.label %>
+                        <% if (link.badge) { %><span class="admin-nav__badge" aria-label="<%= link.badge %> pendientes"><%= link.badge %></span><% } %>
+                    </a>
+                </li>
+            <% }) %>
+        </ul>
+
+        <p class="admin-nav__label">Tienda</p>
+        <ul class="admin-nav__list admin-nav__list--store">
+            <li><a href="/"><i class="fa-solid fa-store" aria-hidden="true"></i> Ver tienda</a></li>
+            <li><a href="/users/profile"><i class="fa-solid fa-user" aria-hidden="true"></i> Mi cuenta</a></li>
+            <li>
+                <form action="/users/logout" method="POST">
+                    <button type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+</aside>

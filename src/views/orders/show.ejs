@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css', 'account.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="account">
+        <%- include('../partials/accountNav', { active: 'orders' }) %>
+
+        <div class="account__content">
+            <%# Recién creado (viene del checkout): mostramos el paso 3 de la compra %>
+            <% if (justPlaced) { %>
+                <%- include('../partials/checkoutSteps', { step: 3 }) %>
+                <div class="panel confirmation">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <div>
+                        <h2>¡Gracias por tu compra!</h2>
+                        <p class="muted">Recibimos tu pedido #<%= order.id %>. Te avisaremos cuando salga para tu dirección.</p>
+                    </div>
+                </div>
+            <% } else { %>
+                <a href="/orders" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Mis pedidos</a>
+            <% } %>
+
+            <div class="order-head">
+                <h1 class="account__title">Pedido #<%= order.id %></h1>
+                <span class="status status--<%= order.status %>"><%= order.statusLabel %></span>
+            </div>
+            <p class="muted">Realizado el <%= order.createdAt.toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' }) %></p>
+
+            <div class="order-detail">
+                <section class="panel">
+                    <h2 class="panel__title">Productos</h2>
+                    <ul class="cart-list">
+                        <% order.items.forEach(item => { %>
+                            <li class="cart-item cart-item--readonly">
+                                <img src="<%= item.productImage %>" alt="<%= item.productName %>">
+                                <div class="cart-item__info">
+                                    <%# Si el producto fue borrado, productId es null: se muestra sin enlace %>
+                                    <% if (item.productId) { %>
+                                        <a href="/products/<%= item.productId %>" class="cart-item__name"><%= item.productName %></a>
+                                    <% } else { %>
+                                        <span class="cart-item__name"><%= item.productName %></span>
+                                    <% } %>
+                                    <p class="muted">Talla <%= item.sizeValue %> · <%= item.quantity %> × <%= formatPrice(item.unitPrice) %></p>
+                                </div>
+                                <p class="cart-item__subtotal"><%= formatPrice(item.subtotal) %></p>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </section>
+
+                <aside class="summary">
+                    <h2>Envío</h2>
+                    <p><%= order.shippingName %></p>
+                    <p><%= order.shippingAddress %></p>
+                    <p><%= order.shippingPhone %></p>
+
+                    <h2>Pago</h2>
+                    <p><%= order.paymentLabel %></p>
+                    <p class="summary__row summary__total"><span>Total</span> <span><%= formatPrice(order.total) %></span></p>
+
+                    <% if (order.isCancellable) { %>
+                        <form action="/orders/<%= order.id %>/cancel" method="POST"
+                              data-confirm="¿Seguro que quieres cancelar el pedido #<%= order.id %>?">
+                            <button type="submit" class="btn-secondary">Cancelar pedido</button>
+                        </form>
+                    <% } %>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/confirm-submit.js"></script>
+</body>
+
+</html>

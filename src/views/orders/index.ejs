@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css', 'account.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="account">
+        <%- include('../partials/accountNav', { active: 'orders' }) %>
+
+        <div class="account__content">
+            <h1 class="account__title">Mis pedidos</h1>
+
+            <% if (orders.length === 0) { %>
+                <div class="panel empty-state">
+                    <i class="fa-solid fa-box-open fa-3x" aria-hidden="true"></i>
+                    <p>Todavía no has hecho ningún pedido.</p>
+                    <a href="/products" class="btn">Ver productos</a>
+                </div>
+            <% } else { %>
+                <section class="panel">
+                    <ul class="order-list">
+                        <% orders.forEach(order => { %>
+                            <li><%- include('../partials/orderRow', { order }) %></li>
+                        <% }) %>
+                    </ul>
+                </section>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

@@ -1,0 +1,4 @@
+<%# Muestra el error de validación de un campo. Uso: include('../partials/fieldError', { field: 'email' }) %>
+<% if (errors[field]) { %>
+    <p class="field-error" role="alert"><%= errors[field].msg %></p>
+<% } %>

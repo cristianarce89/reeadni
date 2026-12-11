@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css', 'account.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="account">
+        <%- include('../partials/accountNav', { active: 'summary' }) %>
+
+        <div class="account__content">
+            <h1 class="account__title">Resumen</h1>
+
+            <ul class="stats">
+                <li class="stat"><span>Pedidos</span><strong><%= summary.count %></strong></li>
+                <li class="stat"><span>En camino</span><strong><%= summary.inProgress %></strong></li>
+                <li class="stat"><span>Total comprado</span><strong><%= formatPrice(summary.totalSpent) %></strong></li>
+            </ul>
+
+            <section class="panel">
+                <div class="panel__head">
+                    <h2>Últimos pedidos</h2>
+                    <% if (recentOrders.length > 0) { %><a href="/orders" class="text-link">Ver todos</a><% } %>
+                </div>
+                <% if (recentOrders.length === 0) { %>
+                    <p class="muted">Todavía no has hecho pedidos. <a href="/products" class="text-link">Ver productos</a></p>
+                <% } else { %>
+                    <ul class="order-list">
+                        <% recentOrders.forEach(order => { %>
+                            <li><%- include('../partials/orderRow', { order }) %></li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head">
+                    <h2>Mis datos</h2>
+                    <a href="/users/profile/edit" class="text-link">Editar</a>
+                </div>
+                <dl class="data-list">
+                    <div><dt>Nombre</dt><dd><%= user.name %></dd></div>
+                    <div><dt>Correo</dt><dd><%= user.email %></dd></div>
+                    <div><dt>Teléfono</dt><dd><%= user.cellphone %></dd></div>
+                    <div><dt>Dirección de envío</dt><dd><%= user.address %></dd></div>
+                </dl>
+            </section>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

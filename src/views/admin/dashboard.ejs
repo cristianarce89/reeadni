@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../partials/adminNav', { active: 'dashboard' }) %>
+
+    <main class="admin">
+        <%- include('../partials/flash') %>
+        <header class="admin__head">
+            <div>
+                <h1 class="admin__title">Resumen</h1>
+                <p class="muted">Hola, <%= currentUser.name.split(' ')[0] %>. Así va la tienda este mes.</p>
+            </div>
+            <a href="/admin/products/create" class="btn btn--pill"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo producto</a>
+        </header>
+
+        <ul class="kpis">
+            <li class="kpi">
+                <span>Ventas del mes</span>
+                <strong><%= formatPrice(salesThisMonth) %></strong>
+                <small><%= ordersThisMonth %> <%= ordersThisMonth === 1 ? 'pedido' : 'pedidos' %> (sin cancelados)</small>
+            </li>
+            <li class="kpi">
+                <span>Pedidos pendientes</span>
+                <strong><%= pendingOrders %></strong>
+                <a href="/admin/orders?status=pending" class="text-link">Revisar</a>
+            </li>
+            <li class="kpi">
+                <span>Productos</span>
+                <strong><%= productCount %></strong>
+                <a href="/admin/products" class="text-link">Ver catálogo</a>
+            </li>
+            <li class="kpi <%= lowStock.length > 0 ? 'kpi--warn' : '' %>">
+                <span>Tallas por agotarse</span>
+                <strong><%= lowStock.length %></strong>
+                <small>3 unidades o menos</small>
+            </li>
+        </ul>
+
+        <div class="admin-grid">
+            <section class="admin-card">
+                <div class="admin-card__head">
+                    <h2>Últimos pedidos</h2>
+                    <a href="/admin/orders" class="text-link">Ver todos</a>
+                </div>
+                <% if (recentOrders.length === 0) { %>
+                    <p class="muted">Aún no hay pedidos.</p>
+                <% } else { %>
+                    <table class="table table--stack">
+                        <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Estado</th></tr></thead>
+                        <tbody>
+                            <% recentOrders.forEach(order => { %>
+                                <tr>
+                                    <td class="table__main"><a href="/admin/orders/<%= order.id %>" class="table__link">#<%= order.id %></a></td>
+                                    <td data-label="Cliente"><%= order.user.name %></td>
+                                    <td data-label="Total"><%= formatPrice(order.total) %></td>
+                                    <td data-label="Estado"><span class="status status--<%= order.status %>"><%= order.statusLabel %></span></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </section>
+
+            <section class="admin-card">
+                <div class="admin-card__head">
+                    <h2>Por agotarse</h2>
+                </div>
+                <% if (lowStock.length === 0) { %>
+                    <p class="muted">Todo el inventario está bien.</p>
+                <% } else { %>
+                    <ul class="low-stock">
+                        <% lowStock.slice(0, 6).forEach(row => { %>
+                            <li>
+                                <img src="<%= row.product.image %>" alt="">
+                                <span><a href="/admin/products/<%= row.product.id %>/edit" class="table__link"><%= row.product.name %></a>
+                                    <small class="muted">Talla <%= row.size.value %></small></span>
+                                <span class="stock-pill stock-pill--low"><%= row.stock %> ud.</span>
+                            </li>
+                        <% }) %>
+                    </ul>
+                    <% if (lowStock.length > 6) { %><p class="muted">Y <%= lowStock.length - 6 %> tallas más.</p><% } %>
+                <% } %>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

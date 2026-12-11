@@ -1,0 +1,13 @@
+<%#
+  Parte común de "Iniciar sesión" y "Crear cuenta": foto a la izquierda y pestañas.
+  Uso: include('_authShell', { active: 'login' | 'register' }) justo dentro de <main class="auth">.
+  Las pestañas son ENLACES a dos páginas distintas: funcionan sin JavaScript.
+%>
+<div class="auth__photo">
+    <img src="<%= site.auth.image %>" alt="">
+    <p class="auth__quote"><%= site.auth.quote %></p>
+</div>
+<nav class="auth__tabs" aria-label="Acceso">
+    <a href="/users/login" <%- active === 'login' ? 'aria-current="page"' : '' %>>Iniciar sesión</a>
+    <a href="/users/register" <%- active === 'register' ? 'aria-current="page"' : '' %>>Crear cuenta</a>
+</nav>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'products' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <header class="admin__head">
+            <div>
+                <h1 class="admin__title">Productos</h1>
+                <p class="muted"><%= products.length %> productos en el catálogo</p>
+            </div>
+            <a href="/admin/products/create" class="btn btn--pill"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo producto</a>
+        </header>
+
+        <section class="admin-card admin-card--flush">
+            <%# En celular la tabla se desliza de lado en vez de romper el diseño %>
+            <div class="table-scroll">
+                <table class="table table--stack">
+                    <thead>
+                        <tr>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Categoría</th>
+                            <th scope="col">Precio</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% products.forEach(product => { %>
+                            <% const stock = product.totalStock %>
+                            <tr>
+                                <td class="table__main">
+                                    <div class="table__product">
+                                        <img src="<%= product.image %>" alt="">
+                                        <div>
+                                            <strong><%= product.name %></strong>
+                                            <small class="muted">#<%= product.id %> · <%= product.color %></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Categoría"><%= product.category.name %> · <%= product.brand.name %></td>
+                                <td data-label="Precio">
+                                    <% if (product.discountPercent > 0) { %>
+                                        <span class="price-sale"><%= formatPrice(product.price) %></span>
+                                        <small class="price-before"><%= formatPrice(product.compareAtPrice) %></small>
+                                    <% } else { %>
+                                        <%= formatPrice(product.price) %>
+                                    <% } %>
+                                </td>
+                                <td data-label="Stock">
+                                    <span class="stock-pill <%= stock === 0 ? 'stock-pill--out' : stock <= 5 ? 'stock-pill--low' : '' %>">
+                                        <%= stock === 0 ? 'Agotado' : `${stock} ud.` %>
+                                    </span>
+                                </td>
+                                <td class="table__cell-actions">
+                                    <div class="table__actions">
+                                        <a href="/products/<%= product.id %>" class="icon-action" target="_blank" rel="noopener" aria-label="Ver <%= product.name %> en la tienda">
+                                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a href="/admin/products/<%= product.id %>/edit" class="icon-action" aria-label="Editar <%= product.name %>">
+                                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                        </a>
+                                        <form action="/admin/products/<%= product.id %>?_method=DELETE" method="POST"
+                                              data-confirm="¿Seguro que quieres borrar <%= product.name %>?">
+                                            <button type="submit" class="icon-action icon-action--danger" aria-label="Borrar <%= product.name %>">
+                                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/javascripts/confirm-submit.js"></script>
+</body>
+
+</html>

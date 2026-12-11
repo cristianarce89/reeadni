@@ -1,0 +1,22 @@
+<%#
+  Botón "Me gusta". Uso: include('favButton', { product, variant: 'card' | 'detail' })
+  - card: círculo blanco en la esquina de la tarjeta.
+  - detail: botón ancho debajo de "Agregar al carrito".
+  Es un <form> real: sin JavaScript marca el favorito y vuelve a la misma página.
+  Con JavaScript, /javascripts/favorites.js lo envía con fetch y cambia el corazón al instante.
+  aria-pressed le dice al lector de pantalla si está marcado (botón de alternar).
+%>
+<% const liked = (locals.favoriteIds || []).includes(product.id) %>
+<% const isDetail = locals.variant === 'detail' %>
+<form action="/favorites/<%= product.id %>" method="POST"
+      class="fav <%= isDetail ? 'fav--detail' : 'fav--card' %> <%= liked ? 'is-on' : '' %>"
+      data-fav data-fav-id="<%= product.id %>">
+    <input type="hidden" name="returnTo" value="<%= locals.currentUrl || '/' %>">
+    <button type="submit" class="fav__btn <%= isDetail ? 'btn btn--outline btn--block' : '' %>"
+            aria-pressed="<%= liked %>"
+            aria-label="<%= liked ? 'Quitar de Me gusta' : 'Agregar a Me gusta' %>: <%= product.name %>">
+        <i class="fa-regular fa-heart fav__off" aria-hidden="true"></i>
+        <i class="fa-solid fa-heart fav__on" aria-hidden="true"></i>
+        <% if (isDetail) { %><span>Me gusta</span><% } %>
+    </button>
+</form>

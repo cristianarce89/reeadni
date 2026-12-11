@@ -1,0 +1,14 @@
+<%#
+  Pasos de la compra. Uso: include('../partials/checkoutSteps', { step: 1 | 2 | 3 })
+  <ol> porque el orden importa; aria-current marca el paso en el que está el usuario.
+%>
+<% const steps = ['Carrito', 'Envío y pago', 'Confirmación'] %>
+<ol class="checkout-steps" aria-label="Pasos de la compra">
+    <% steps.forEach((label, i) => { %>
+        <% const n = i + 1 %>
+        <li class="checkout-steps__item <%= n < step ? 'is-done' : '' %>" <%- n === step ? 'aria-current="step"' : '' %>>
+            <span class="checkout-steps__dot" aria-hidden="true"><%- n < step ? '<i class="fa-solid fa-check"></i>' : n %></span>
+            <span class="checkout-steps__label"><%= label %></span>
+        </li>
+    <% }) %>
+</ol>

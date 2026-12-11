@@ -1,0 +1,21 @@
+<%#
+  Selector para cambiar el estado de un pedido (listado y detalle).
+  Uso: include('_statusForm', { order, returnTo })
+  Se envía solo al cambiar (auto-submit.js) y pide confirmación antes de cancelar.
+%>
+<% if (order.status === 'cancelled') { %>
+    <span class="status status--cancelled">Cancelado</span>
+<% } else { %>
+    <form action="/admin/orders/<%= order.id %>/status?_method=PUT" method="POST" class="status-form">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <label class="visually-hidden" for="status-<%= order.id %>">Estado del pedido #<%= order.id %></label>
+        <select name="status" id="status-<%= order.id %>" data-auto-submit
+                data-confirm-value="cancelled"
+                data-confirm-message="¿Cancelar el pedido #<%= order.id %>? Se devolverá el stock y no se podrá reabrir.">
+            <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                <option value="<%= value %>" <%= order.status === value ? 'selected' : '' %>><%= label %></option>
+            <% }) %>
+        </select>
+        <button type="submit" class="btn btn--sm" data-no-js>Guardar</button>
+    </form>
+<% } %>

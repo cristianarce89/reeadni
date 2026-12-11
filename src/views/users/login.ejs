@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['auth.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="auth">
+        <%- include('_authShell', { active: 'login' }) %>
+
+        <section class="auth__panel">
+            <h1 class="auth__title">Hola de nuevo</h1>
+            <p class="auth__subtitle">Entra para ver tus pedidos y comprar más rápido.</p>
+
+            <% if (errors.credentials) { %>
+                <p class="form-alert" role="alert"><%= errors.credentials.msg %></p>
+            <% } %>
+
+            <%# novalidate: el servidor valida y muestra todos los errores juntos %>
+            <form action="/users/login" method="POST" novalidate>
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" name="email" id="email" value="<%= old.email || '' %>"
+                           required autocomplete="email" autofocus>
+                    <%- include('../partials/fieldError', { field: 'email' }) %>
+                </div>
+
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" name="password" id="password" required autocomplete="current-password">
+                    <%- include('../partials/fieldError', { field: 'password' }) %>
+                </div>
+
+                <%# "Recordarme": la sesión dura 30 días en vez de 1 (lo maneja userController.login) %>
+                <label class="checkbox auth__remember">
+                    <input type="checkbox" name="remember" value="1" <%= old.remember ? 'checked' : '' %>>
+                    Recordarme en este equipo
+                </label>
+
+                <button type="submit" class="btn btn--block auth__submit">Iniciar sesión</button>
+            </form>
+
+            <p class="auth__switch">¿No tienes cuenta? <a href="/users/register" class="text-link">Créala gratis</a></p>
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

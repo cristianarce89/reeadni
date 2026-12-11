@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="shop-page">
+        <%- include('../partials/checkoutSteps', { step: 2 }) %>
+        <h1>Finalizar compra</h1>
+
+        <div class="shop-layout">
+            <form action="/cart/checkout" method="POST" class="checkout-form" novalidate>
+                <fieldset>
+                    <legend>Datos de envío</legend>
+
+                    <div class="field">
+                        <label for="shippingName">Nombre de quien recibe</label>
+                        <input type="text" id="shippingName" name="shippingName" value="<%= old.shippingName || '' %>"
+                               autocomplete="name" required>
+                        <%- include('../partials/fieldError', { field: 'shippingName' }) %>
+                    </div>
+
+                    <div class="field">
+                        <label for="shippingAddress">Dirección</label>
+                        <input type="text" id="shippingAddress" name="shippingAddress" value="<%= old.shippingAddress || '' %>"
+                               autocomplete="street-address" required>
+                        <%- include('../partials/fieldError', { field: 'shippingAddress' }) %>
+                    </div>
+
+                    <div class="field">
+                        <label for="shippingPhone">Teléfono</label>
+                        <input type="tel" id="shippingPhone" name="shippingPhone" value="<%= old.shippingPhone || '' %>"
+                               autocomplete="tel" required>
+                        <%- include('../partials/fieldError', { field: 'shippingPhone' }) %>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Método de pago</legend>
+                    <% Object.entries(paymentLabels).forEach(([value, label], i) => { %>
+                        <label class="radio-option">
+                            <input type="radio" name="paymentMethod" value="<%= value %>"
+                                   <%= (old.paymentMethod || 'cash_on_delivery') === value ? 'checked' : '' %>>
+                            <%= label %>
+                        </label>
+                    <% }) %>
+                    <%- include('../partials/fieldError', { field: 'paymentMethod' }) %>
+                    <p class="muted">Es una tienda de práctica: no se realiza ningún cobro real.</p>
+                </fieldset>
+
+                <button type="submit" class="btn-primary">Confirmar pedido · <%= formatPrice(cart.total) %></button>
+            </form>
+
+            <aside class="summary">
+                <h2>Tu pedido</h2>
+                <ul class="summary__items">
+                    <% cart.items.forEach(item => { %>
+                        <li>
+                            <span><%= item.quantity %> × <%= item.product.name %> <small class="muted">(talla <%= item.size.value %>)</small></span>
+                            <span><%= formatPrice(item.subtotal) %></span>
+                        </li>
+                    <% }) %>
+                </ul>
+                <p class="summary__row summary__total"><span>Total</span> <span><%= formatPrice(cart.total) %></span></p>
+                <a href="/cart" class="summary__link">Editar carrito</a>
+            </aside>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

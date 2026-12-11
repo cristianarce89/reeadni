@@ -1,0 +1,150 @@
+<%
+  // Arma la URL del listado conservando los filtros actuales y cambiando solo lo que se pida.
+  // Ej: listUrl({ category: 'mujer' }) -> /products?category=mujer&brand=nike&sort=price_asc
+  // `brand` es un arreglo: se agrega una vez por marca (brand=nike&brand=adidas).
+  const current = {
+    category: filters.category, sport: filters.sport, brand: filters.brand, q: filters.search,
+    sale: filters.sale ? '1' : null, sort: sort === 'newest' ? null : sort
+  };
+  const listUrl = (changes = {}) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries({ ...current, ...changes })) {
+      [].concat(value ?? []).filter(Boolean).forEach(item => params.append(key, item));
+    }
+    const query = params.toString();
+    return query ? `/products?${query}` : '/products';
+  };
+  const activeCategory = nav.categories.find(c => c.slug === filters.category);
+  const hasFilters = Boolean(filters.category || filters.sport.length || filters.brand.length || filters.sale || filters.search);
+  const allCount = Object.values(categoryCounts).reduce((sum, n) => sum + n, 0);
+  const shownUntil = Math.min(page * perPage, total);
+  const shownFrom = total === 0 ? 0 : (page - 1) * perPage + 1;
+%>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['catalog.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="catalog">
+        <header class="catalog__head">
+            <nav class="crumbs" aria-label="Migas de pan">
+                <a href="/">Inicio</a> / <a href="/products">Productos</a>
+                <% if (activeCategory) { %> / <span aria-current="page"><%= activeCategory.name %></span><% } %>
+            </nav>
+            <h1 class="catalog__title"><%= heading %></h1>
+        </header>
+
+        <%# ===== Lateral de filtros (en móvil se abre como panel) ===== %>
+        <aside class="filters" id="filters" aria-label="Filtros" data-filters>
+            <div class="filters__head">
+                <h2 class="filters__panel-title">Filtros</h2>
+                <button type="button" class="icon-btn" aria-label="Cerrar filtros" data-filters-close>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <%# Un solo formulario GET para todos los filtros: al enviarlo, el navegador arma la URL %>
+            <form action="/products" method="GET" id="filters-form">
+                <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+                <% if (filters.search) { %><input type="hidden" name="q" value="<%= filters.search %>"><% } %>
+
+                <h3 class="filters__title">Categoría</h3>
+                <ul class="filters__list">
+                    <li><a href="<%= listUrl({ category: null, page: null }) %>" <%- !filters.category ? 'aria-current="page"' : '' %>>
+                        Todas <span><%= allCount %></span></a></li>
+                    <% nav.categories.forEach(category => { %>
+                        <li><a href="<%= listUrl({ category: category.slug, page: null }) %>"
+                               <%- filters.category === category.slug ? 'aria-current="page"' : '' %>>
+                            <%= category.name %> <span><%= categoryCounts[category.id] || 0 %></span></a></li>
+                    <% }) %>
+                </ul>
+
+                <%# Tipo (deporte): casillas con el mismo name="sport", se pueden marcar varios %>
+                <h3 class="filters__title">Tipo</h3>
+                <% nav.sports.forEach(sport => { %>
+                    <label class="check">
+                        <input type="checkbox" name="sport" value="<%= sport.slug %>" data-auto-submit
+                               <%= filters.sport.includes(sport.slug) ? 'checked' : '' %>>
+                        <%= sport.name %>
+                    </label>
+                <% }) %>
+
+                <%# Casillas con el mismo name="brand": se pueden marcar varias marcas a la vez %>
+                <h3 class="filters__title">Marca</h3>
+                <% nav.brands.forEach(brand => { %>
+                    <label class="check">
+                        <input type="checkbox" name="brand" value="<%= brand.slug %>" data-auto-submit
+                               <%= filters.brand.includes(brand.slug) ? 'checked' : '' %>>
+                        <%= brand.name %>
+                    </label>
+                <% }) %>
+
+                <h3 class="filters__title">Precio</h3>
+                <label class="check check--sale">
+                    <input type="checkbox" name="sale" value="1" data-auto-submit <%= filters.sale ? 'checked' : '' %>>
+                    Solo ofertas
+                </label>
+
+                <button type="submit" class="btn btn--block filters__apply" data-no-js>Aplicar filtros</button>
+                <% if (hasFilters) { %>
+                    <a href="/products" class="filters__clear">Limpiar filtros</a>
+                <% } %>
+            </form>
+        </aside>
+        <div class="drawer-overlay filters-overlay" data-filters-close></div>
+
+        <%# ===== Resultados ===== %>
+        <section class="results" aria-label="Productos">
+            <div class="results__bar">
+                <button type="button" class="btn btn--outline results__filters-btn" aria-controls="filters"
+                        aria-expanded="false" data-filters-open>
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
+                </button>
+                <p class="muted results__count">Mostrando <%= shownFrom %>–<%= shownUntil %> de <%= total %></p>
+                <%# form="filters-form": este select pertenece al formulario del lateral aunque esté aquí %>
+                <label class="sort">
+                    <span class="visually-hidden">Ordenar por</span>
+                    <select name="sort" form="filters-form" data-auto-submit>
+                        <% Object.entries(sortOptions).forEach(([key, option]) => { %>
+                            <option value="<%= key %>" <%= sort === key ? 'selected' : '' %>>Ordenar: <%= option.label %></option>
+                        <% }) %>
+                    </select>
+                </label>
+            </div>
+
+            <% if (products.length === 0) { %>
+                <div class="empty-state">
+                    <p>No encontramos productos con esos filtros.</p>
+                    <a href="/products" class="btn">Ver todo el catálogo</a>
+                </div>
+            <% } else { %>
+                <ul class="product-grid" data-product-grid>
+                    <% products.forEach(product => { %>
+                        <li><%- include('../partials/productCard', { product }) %></li>
+                    <% }) %>
+                </ul>
+
+                <%# "Cargar más": sin JavaScript es un enlace normal a la página siguiente.
+                    Con JavaScript (catalog.js) trae esa página y agrega sus productos aquí abajo. %>
+                <div class="load-more" data-load-more-box>
+                    <p class="muted">Viste <span data-shown><%= shownUntil %></span> de <%= total %> productos</p>
+                    <progress max="<%= total %>" value="<%= shownUntil %>" data-progress><%= shownUntil %> de <%= total %></progress>
+                    <% if (page < totalPages) { %>
+                        <a class="btn btn--outline" href="<%= listUrl({ page: page + 1 }) %>" data-load-more>Cargar más</a>
+                    <% } %>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/auto-submit.js"></script>
+    <script src="/javascripts/catalog.js" defer></script>
+</body>
+
+</html>

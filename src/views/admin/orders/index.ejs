@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'orders' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <header class="admin__head">
+            <div>
+                <h1 class="admin__title">Pedidos</h1>
+                <p class="muted"><%= orders.length %> <%= orders.length === 1 ? 'pedido' : 'pedidos' %><%= status ? ` en estado "${statusLabels[status]}"` : '' %></p>
+            </div>
+        </header>
+
+        <%# Filtro por estado: enlaces con ?status=... %>
+        <nav class="chips" aria-label="Filtrar por estado">
+            <a href="/admin/orders" <%- !status ? 'aria-current="page"' : '' %>>Todos</a>
+            <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                <a href="/admin/orders?status=<%= value %>" <%- status === value ? 'aria-current="page"' : '' %>><%= label %></a>
+            <% }) %>
+        </nav>
+
+        <section class="admin-card admin-card--flush">
+            <% if (orders.length === 0) { %>
+                <p class="admin-empty">No hay pedidos<%= status ? ` en estado "${statusLabels[status]}"` : '' %>.</p>
+            <% } else { %>
+                <div class="table-scroll">
+                    <table class="table table--stack">
+                        <thead>
+                            <tr>
+                                <th scope="col">Pedido</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Productos</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% orders.forEach(order => { %>
+                                <tr>
+                                    <td class="table__main"><a href="/admin/orders/<%= order.id %>" class="table__link"><strong>#<%= order.id %></strong></a></td>
+                                    <td data-label="Fecha"><%= order.createdAt.toLocaleDateString('es-CO', { dateStyle: 'medium' }) %></td>
+                                    <td data-label="Cliente"><%= order.user.name %><br><small class="muted"><%= order.user.email %></small></td>
+                                    <td data-label="Productos"><%= order.items.reduce((sum, item) => sum + item.quantity, 0) %></td>
+                                    <td data-label="Total"><strong><%= formatPrice(order.total) %></strong></td>
+                                    <td data-label="Estado"><%- include('_statusForm', { order, returnTo: status ? `/admin/orders?status=${status}` : '/admin/orders' }) %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <script src="/javascripts/auto-submit.js"></script>
+</body>
+
+</html>

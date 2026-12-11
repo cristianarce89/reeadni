@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'users' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <header class="admin__head">
+            <div>
+                <h1 class="admin__title">Usuarios</h1>
+                <p class="muted"><%= users.length %> cuentas registradas</p>
+            </div>
+        </header>
+
+        <section class="admin-card admin-card--flush">
+            <div class="table-scroll">
+                <table class="table table--stack">
+                    <thead>
+                        <tr>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(user => { %>
+                            <tr>
+                                <td class="table__main">
+                                    <div class="table__product">
+                                        <% if (user.image) { %>
+                                            <img src="<%= user.image %>" alt="" class="avatar">
+                                        <% } else { %>
+                                            <span class="avatar" aria-hidden="true"><%= user.name.charAt(0).toUpperCase() %></span>
+                                        <% } %>
+                                        <div>
+                                            <a href="/admin/users/<%= user.id %>" class="table__link"><strong><%= user.name %></strong></a>
+                                            <small class="muted"><%= user.email %></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Teléfono"><%= user.cellphone %></td>
+                                <td data-label="Rol"><span class="role-pill <%= user.isAdmin ? 'role-pill--admin' : '' %>"><%= user.isAdmin ? 'Administrador' : 'Cliente' %></span></td>
+                                <td class="table__cell-actions">
+                                    <div class="table__actions">
+                                        <a href="/admin/users/<%= user.id %>/edit" class="icon-action" aria-label="Editar <%= user.name %>">
+                                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                        </a>
+                                        <%# No se ofrece borrar la propia cuenta (el servidor igual lo impide) %>
+                                        <% if (user.id !== currentUser.id) { %>
+                                            <form action="/admin/users/<%= user.id %>?_method=DELETE" method="POST"
+                                                  data-confirm="¿Seguro que quieres borrar a <%= user.name %>?">
+                                                <button type="submit" class="icon-action icon-action--danger" aria-label="Borrar <%= user.name %>">
+                                                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/javascripts/confirm-submit.js"></script>
+</body>
+
+</html>

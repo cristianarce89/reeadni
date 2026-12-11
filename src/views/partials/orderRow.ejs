@@ -1,0 +1,16 @@
+<%# Fila de un pedido (Resumen y Mis pedidos). Uso: include('../partials/orderRow', { order }) %>
+<% const units = order.items.reduce((sum, item) => sum + item.quantity, 0) %>
+<a class="order-row" href="/orders/<%= order.id %>">
+    <span class="order-row__thumbs" aria-hidden="true">
+        <% order.items.slice(0, 2).forEach(item => { %>
+            <img src="<%= item.productImage %>" alt="">
+        <% }) %>
+    </span>
+    <span class="order-row__info">
+        <strong>Pedido #<%= order.id %></strong>
+        <span class="muted"><%= order.createdAt.toLocaleDateString('es-CO', { dateStyle: 'medium' }) %> · <%= units %> <%= units === 1 ? 'producto' : 'productos' %></span>
+    </span>
+    <span class="status status--<%= order.status %>"><%= order.statusLabel %></span>
+    <strong class="order-row__total"><%= formatPrice(order.total) %></strong>
+    <i class="fa-solid fa-chevron-right order-row__arrow" aria-hidden="true"></i>
+</a>

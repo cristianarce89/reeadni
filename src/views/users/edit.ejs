@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css', 'account.css', 'auth.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="account">
+        <%- include('../partials/accountNav', { active: 'data' }) %>
+
+        <div class="account__content">
+            <h1 class="account__title">Mis datos</h1>
+
+            <%# ===== Formulario 1: datos personales ===== %>
+            <section class="panel">
+                <h2 class="panel__title">Información personal</h2>
+                <form action="/users/profile?_method=PUT" method="POST" enctype="multipart/form-data" novalidate>
+                    <div class="field avatar-field">
+                        <input type="file" id="image" name="image" accept="image/*" hidden>
+                        <button type="button" class="avatar-picker" data-image-picker="image" aria-label="Cambiar foto de perfil">
+                            <% if (currentUser.image) { %>
+                                <img src="<%= currentUser.image %>" alt="">
+                            <% } else { %>
+                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                            <% } %>
+                        </button>
+                        <div>
+                            <span class="field__label">Foto de perfil</span>
+                            <p class="field__hint">Toca el círculo para cambiarla · máximo 2 MB</p>
+                        </div>
+                        <%- include('../partials/fieldError', { field: 'image' }) %>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="name">Nombre completo</label>
+                            <input type="text" id="name" name="name" value="<%= old.name || '' %>" autocomplete="name">
+                            <%- include('../partials/fieldError', { field: 'name' }) %>
+                        </div>
+                        <div class="field">
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" id="email" name="email" value="<%= old.email || '' %>" autocomplete="email">
+                            <%- include('../partials/fieldError', { field: 'email' }) %>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="cellphone">Teléfono</label>
+                            <input type="tel" id="cellphone" name="cellphone" value="<%= old.cellphone || '' %>" autocomplete="tel">
+                            <%- include('../partials/fieldError', { field: 'cellphone' }) %>
+                        </div>
+                        <div class="field">
+                            <label for="address">Dirección de envío</label>
+                            <input type="text" id="address" name="address" value="<%= old.address || '' %>" autocomplete="street-address">
+                            <%- include('../partials/fieldError', { field: 'address' }) %>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Guardar cambios</button>
+                </form>
+            </section>
+
+            <%# ===== Formulario 2: contraseña (aparte: tiene sus propios errores) ===== %>
+            <section class="panel">
+                <h2 class="panel__title">Cambiar contraseña</h2>
+                <% const pwErrors = locals.passwordErrors || {} %>
+                <form action="/users/profile/password?_method=PUT" method="POST" novalidate>
+                    <div class="field">
+                        <label for="currentPassword">Contraseña actual</label>
+                        <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password">
+                        <%- include('../partials/fieldError', { field: 'currentPassword', errors: pwErrors }) %>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="password">Nueva contraseña</label>
+                            <input type="password" id="password" name="password" autocomplete="new-password">
+                            <p class="field__hint">Mínimo 8 caracteres</p>
+                            <%- include('../partials/fieldError', { field: 'password', errors: pwErrors }) %>
+                        </div>
+                        <div class="field">
+                            <label for="passwordConfirm">Repite la nueva contraseña</label>
+                            <input type="password" id="passwordConfirm" name="passwordConfirm" autocomplete="new-password">
+                            <%- include('../partials/fieldError', { field: 'passwordConfirm', errors: pwErrors }) %>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn--outline">Cambiar contraseña</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/image-preview.js"></script>
+</body>
+
+</html>

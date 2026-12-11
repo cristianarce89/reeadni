@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['auth.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="auth">
+        <%- include('_authShell', { active: 'register' }) %>
+
+        <section class="auth__panel">
+            <h1 class="auth__title">Crea tu cuenta</h1>
+            <p class="auth__subtitle">Guarda tus datos de envío y sigue tus pedidos.</p>
+
+            <%# novalidate: el servidor valida y muestra todos los errores juntos.
+                multipart/form-data: necesario para enviar la foto de perfil %>
+            <form action="/users/register" method="POST" enctype="multipart/form-data" novalidate>
+                <%# Foto de perfil opcional: el botón circular abre el selector y muestra la vista previa %>
+                <div class="field avatar-field">
+                    <input type="file" id="image" name="image" accept="image/*" hidden>
+                    <button type="button" class="avatar-picker" data-image-picker="image" aria-label="Elegir foto de perfil">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                    </button>
+                    <div>
+                        <span class="field__label">Foto de perfil</span>
+                        <p class="field__hint">Opcional · JPG o PNG de máximo 2 MB</p>
+                    </div>
+                    <%- include('../partials/fieldError', { field: 'image' }) %>
+                </div>
+
+                <div class="field">
+                    <label for="name">Nombre completo</label>
+                    <input type="text" name="name" id="name" value="<%= old.name || '' %>" required autocomplete="name">
+                    <%- include('../partials/fieldError', { field: 'name' }) %>
+                </div>
+
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" name="email" id="email" value="<%= old.email || '' %>" required autocomplete="email">
+                    <%- include('../partials/fieldError', { field: 'email' }) %>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="password">Contraseña</label>
+                        <input type="password" name="password" id="password" required minlength="8" autocomplete="new-password">
+                        <p class="field__hint">Mínimo 8 caracteres</p>
+                        <%- include('../partials/fieldError', { field: 'password' }) %>
+                    </div>
+                    <div class="field">
+                        <label for="passwordConfirm">Repite la contraseña</label>
+                        <input type="password" name="passwordConfirm" id="passwordConfirm" required autocomplete="new-password">
+                        <%- include('../partials/fieldError', { field: 'passwordConfirm' }) %>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="cellphone">Teléfono</label>
+                        <input type="tel" name="cellphone" id="cellphone" value="<%= old.cellphone || '' %>"
+                               placeholder="300 123 4567" required autocomplete="tel">
+                        <%- include('../partials/fieldError', { field: 'cellphone' }) %>
+                    </div>
+                    <div class="field">
+                        <label for="address">Dirección de envío</label>
+                        <input type="text" name="address" id="address" value="<%= old.address || '' %>"
+                               required autocomplete="street-address">
+                        <%- include('../partials/fieldError', { field: 'address' }) %>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="checkbox">
+                        <input type="checkbox" name="terms" <%= old.terms ? 'checked' : '' %> required>
+                        Acepto los términos y condiciones y el tratamiento de mis datos
+                    </label>
+                    <%- include('../partials/fieldError', { field: 'terms' }) %>
+                </div>
+
+                <button type="submit" class="btn btn--block auth__submit">Crear cuenta</button>
+            </form>
+
+            <p class="auth__switch">¿Ya tienes cuenta? <a href="/users/login" class="text-link">Inicia sesión</a></p>
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/image-preview.js"></script>
+</body>
+
+</html>

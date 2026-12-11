@@ -1,0 +1,9 @@
+<%#
+  Estrellas de calificación. Uso: include('../partials/stars', { rating: product.rating })
+  Antes eran 5 bloques if/else casi idénticos (45 líneas); ahora es un ciclo.
+%>
+<span class="stars" aria-label="Calificación: <%= rating %> de 5">
+    <% for (let i = 1; i <= 5; i++) { %>
+        <i class="<%= i <= rating ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+    <% } %>
+</span>

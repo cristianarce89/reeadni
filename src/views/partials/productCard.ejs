@@ -1,0 +1,35 @@
+<%#
+  Tarjeta de producto reutilizable (home, catálogo, relacionados y "Me gusta").
+  Uso: include('../partials/productCard', { product })
+  Requiere que el producto traiga `brand` y `category` (include en el servicio).
+
+  La tarjeta es un <article> con 2 partes hermanas: el enlace al producto y el botón de
+  "Me gusta". El botón NO puede ir dentro del <a>: un elemento interactivo dentro de otro
+  es HTML inválido y el clic sería ambiguo (¿abrir el producto o marcar el favorito?).
+%>
+<article class="pcard">
+    <a class="pcard__link" href="/products/<%= product.id %>">
+        <div class="pcard__img">
+            <img src="<%= product.image %>" alt="<%= product.name %>" loading="lazy">
+            <% if (product.discountPercent > 0) { %>
+                <span class="pcard__tag">-<%= product.discountPercent %>%</span>
+            <% } %>
+        </div>
+        <p class="pcard__meta"><%= product.brand.name %> · <%= product.category.name %></p>
+        <h3 class="pcard__name"><%= product.name %></h3>
+        <p class="pcard__price">
+            <% if (product.discountPercent > 0) { %>
+                <span class="price-sale"><%= formatPrice(product.price) %></span>
+                <span class="price-before"><%= formatPrice(product.compareAtPrice) %></span>
+            <% } else { %>
+                <span><%= formatPrice(product.price) %></span>
+            <% } %>
+        </p>
+        <%# colorCounts viene de locals.js: { 'ADI-PERF': 3 } (solo modelos con 2 o más colores) %>
+        <% const colorCount = (locals.colorCounts || {})[product.styleCode] %>
+        <% if (colorCount) { %>
+            <p class="pcard__colors"><%= colorCount %> colores</p>
+        <% } %>
+    </a>
+    <%- include('favButton', { product, variant: 'card' }) %>
+</article>

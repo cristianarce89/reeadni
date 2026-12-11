@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'orders' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <a href="/admin/orders" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Pedidos</a>
+        <header class="admin__head">
+            <div>
+                <h1 class="admin__title">Pedido #<%= order.id %></h1>
+                <p class="muted"><%= order.createdAt.toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' }) %></p>
+            </div>
+            <div class="admin__actions">
+                <%- include('_statusForm', { order, returnTo: `/admin/orders/${order.id}` }) %>
+            </div>
+        </header>
+
+        <div class="order-detail">
+            <section class="admin-card">
+                <h2 class="admin-card__title">Productos</h2>
+                <ul class="cart-list">
+                    <% order.items.forEach(item => { %>
+                        <li class="cart-item cart-item--readonly">
+                            <img src="<%= item.productImage %>" alt="<%= item.productName %>">
+                            <div class="cart-item__info">
+                                <% if (item.productId) { %>
+                                    <a href="/admin/products/<%= item.productId %>/edit" class="cart-item__name"><%= item.productName %></a>
+                                <% } else { %>
+                                    <span class="cart-item__name"><%= item.productName %> <small class="muted">(producto eliminado)</small></span>
+                                <% } %>
+                                <p class="muted">Talla <%= item.sizeValue %> · <%= item.quantity %> × <%= formatPrice(item.unitPrice) %></p>
+                            </div>
+                            <p class="cart-item__subtotal"><%= formatPrice(item.subtotal) %></p>
+                        </li>
+                    <% }) %>
+                </ul>
+            </section>
+
+            <aside class="summary">
+                <h2>Cliente</h2>
+                <p><a href="/admin/users/<%= order.user.id %>" class="text-link"><%= order.user.name %></a></p>
+                <p class="muted"><%= order.user.email %></p>
+
+                <h2>Envío</h2>
+                <p><%= order.shippingName %></p>
+                <p><%= order.shippingAddress %></p>
+                <p><%= order.shippingPhone %></p>
+
+                <h2>Pago</h2>
+                <p><%= order.paymentLabel %></p>
+                <p class="summary__row summary__total"><span>Total</span> <span><%= formatPrice(order.total) %></span></p>
+            </aside>
+        </div>
+    </main>
+
+    <script src="/javascripts/auto-submit.js"></script>
+</body>
+
+</html>

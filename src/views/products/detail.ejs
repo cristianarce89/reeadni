@@ -1,0 +1,289 @@
+<%
+  const sizes = product.sizes; // ya vienen ordenados por talla y con su stock (ProductSize)
+  const LOW_STOCK = 3;          // desde cuántas unidades mostramos "¡Últimas N unidades!"
+  const soldOut = product.totalStock === 0;
+%>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['product.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="product-page">
+        <div class="product">
+            <%# ===== Galería =====
+                "Vistas": primero el giro 360° (si el producto lo tiene) y luego las fotos.
+                Sin JavaScript se ve la foto principal y las miniaturas son enlaces a cada foto.
+                product.js la vuelve interactiva: flechas, miniaturas, arrastrar para girar y
+                pantalla completa con zoom. %>
+            <% const photos = product.galleryImages %>
+            <% const spinFrames = product.spinImages %>
+            <% const hasSpin = spinFrames.length > 1 %>
+            <%# Filas del 360°: con varias, arranca en la del medio (de lado, como la foto principal) %>
+            <% const spinRows = hasSpin && spinFrames.length % product.spinRows === 0 ? product.spinRows : 1 %>
+            <% const spinCols = spinFrames.length / spinRows %>
+            <% const startRow = Math.floor(spinRows / 2) %>
+            <% const firstFrame = spinFrames[startRow * spinCols] %>
+            <% const views = [...(hasSpin ? [{ type: 'spin', thumb: firstFrame }] : []),
+                              ...photos.map((url, index) => ({ type: 'photo', thumb: url, photo: index }))] %>
+            <div class="gallery" data-gallery data-photos="<%= JSON.stringify(photos) %>">
+                <div class="gallery__stage">
+                    <%# Foto (oculta si la primera vista es el 360°) %>
+                    <%# Zoom en el mismo lugar: con el mouse encima, la foto se acerca y sigue al cursor.
+                        En celular: tocar acerca/aleja y, acercada, se recorre arrastrando el dedo. %>
+                    <div class="gallery__photo" data-gallery-photo data-zoom <%= hasSpin ? 'hidden' : '' %>>
+                        <img src="<%= photos[0] %>" alt="<%= product.name %>">
+                    </div>
+
+                    <% if (hasSpin) { %>
+                        <%# tabindex=0: se puede girar con las flechas del teclado %>
+                        <div class="spin" data-spin data-frames="<%= JSON.stringify(spinFrames) %>"
+                             data-rows="<%= spinRows %>" data-start-row="<%= startRow %>" tabindex="0" role="img"
+                             aria-label="<%= product.name %> en 360°. Arrastra o usa las flechas del teclado para girarlo">
+                            <img src="<%= firstFrame %>" alt="" draggable="false" data-spin-frame>
+                            <p class="spin__hint">
+                                <i class="fa-solid <%= spinRows > 1 ? 'fa-up-down-left-right' : 'fa-arrows-left-right' %>" aria-hidden="true"></i>
+                                <%= spinRows > 1 ? 'Arrastra para girar en cualquier dirección' : 'Arrastra para girar' %>
+                            </p>
+                            <% if (spinRows > 1) { %>
+                                <%# En celular, deslizar en vertical hace scroll de la página: estos botones inclinan el tenis %>
+                                <div class="spin__tilt">
+                                    <button type="button" data-spin-tilt="-1" aria-label="Ver desde más arriba"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+                                    <button type="button" data-spin-tilt="1" aria-label="Ver desde más abajo (suela)"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% } %>
+
+                    <% if (views.length > 1) { %>
+                        <button type="button" class="gallery__arrow gallery__arrow--prev" data-gallery-step="-1" aria-label="Vista anterior">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="gallery__arrow gallery__arrow--next" data-gallery-step="1" aria-label="Vista siguiente">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    <% } %>
+                </div>
+
+                <% if (views.length > 1) { %>
+                    <ul class="gallery__thumbs" aria-label="Vistas del producto">
+                        <% views.forEach((view, index) => { %>
+                            <li>
+                                <a href="<%= view.thumb %>" class="gallery__thumb" data-gallery-thumb="<%= index %>"
+                                   data-type="<%= view.type %>" <% if (view.type === 'photo') { %>data-photo="<%= view.photo %>"<% } %>
+                                   aria-label="<%= view.type === 'spin' ? 'Giro 360°' : `Foto ${view.photo + 1}` %>"
+                                   <%- index === 0 ? 'aria-current="true"' : '' %>>
+                                    <img src="<%= view.thumb %>" alt="" loading="lazy">
+                                    <% if (view.type === 'spin') { %><span class="gallery__badge">360°</span><% } %>
+                                </a>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </div>
+
+            <%# ===== Información (fija al hacer scroll en escritorio) ===== %>
+            <div class="product__info">
+                <nav class="crumbs" aria-label="Migas de pan">
+                    <a href="/">Inicio</a> /
+                    <a href="/products?category=<%= product.category.slug %>"><%= product.category.name %></a> /
+                    <a href="/products?brand=<%= product.brand.slug %>"><%= product.brand.name %></a>
+                </nav>
+
+                <%# Marca · deportes (cada deporte lleva al catálogo de ese tipo) %>
+                <p class="product__brand">
+                    <%= product.brand.name %>
+                    <% product.sports.forEach(sport => { %>
+                        · <a href="/products?sport=<%= sport.slug %>"><%= sport.name %></a>
+                    <% }) %>
+                </p>
+                <h1 class="product__name"><%= product.name %></h1>
+                <p class="product__rating">
+                    <%- include('../partials/stars', { rating: product.rating }) %>
+                    <span><%= product.rating %>.0 · <%= product.color %></span>
+                </p>
+
+                <p class="product__price">
+                    <% if (product.discountPercent > 0) { %>
+                        <span class="price-sale"><%= formatPrice(product.price) %></span>
+                        <span class="price-before"><%= formatPrice(product.compareAtPrice) %></span>
+                        <span class="badge-sale">-<%= product.discountPercent %>%</span>
+                    <% } else { %>
+                        <%= formatPrice(product.price) %>
+                    <% } %>
+                </p>
+
+                <%# ===== Colores: otros productos del mismo modelo (mismo style_code) =====
+                    Cada miniatura es un enlace real a /products/:id (funciona sin JavaScript).
+                    product.js lo mejora: al pasar el mouse previsualiza la foto y al hacer clic
+                    cambia el producto sin recargar la página. %>
+                <% if (siblings.length > 1) { %>
+                    <section class="colors" aria-labelledby="colors-title">
+                        <h2 class="colors__title" id="colors-title">Colores</h2>
+                        <ul class="colors__list">
+                            <% siblings.forEach(sibling => { %>
+                                <% const current = sibling.id === product.id %>
+                                <li>
+                                    <a href="/products/<%= sibling.id %>" class="swatch <%= current ? 'is-active' : '' %>"
+                                       data-color-link data-image="<%= sibling.image %>" data-color="<%= sibling.color %>"
+                                       aria-label="Color <%= sibling.color %>" <%- current ? 'aria-current="true"' : '' %>>
+                                        <img src="<%= sibling.image %>" alt="">
+                                    </a>
+                                </li>
+                            <% }) %>
+                        </ul>
+                        <p class="colors__name" data-color-name><%= product.color %></p>
+                    </section>
+                <% } %>
+
+                <form action="/cart/items" method="POST" id="purchase-form" class="purchase">
+                    <input type="hidden" name="productId" value="<%= product.id %>">
+                    <%# La cantidad se ajusta en el carrito: aquí siempre se agrega 1 %>
+                    <input type="hidden" name="quantity" value="1">
+
+                    <fieldset class="sizes" <%= soldOut ? 'disabled' : '' %>>
+                        <div class="sizes__head">
+                            <legend>Elige tu talla</legend>
+                            <button type="button" class="sizes__guide" data-size-guide-open>Guía de tallas</button>
+                        </div>
+
+                        <% if (soldOut) { %>
+                            <p class="sizes__soldout">Producto agotado</p>
+                        <% } %>
+
+                        <div class="sizes__grid">
+                            <% sizes.forEach(size => { %>
+                                <% const stock = size.ProductSize.stock %>
+                                <%# Radio real oculto + etiqueta que se ve como botón: accesible con teclado %>
+                                <label class="size <%= stock === 0 ? 'size--off' : '' %>"
+                                       title="<%= stock === 0 ? 'Agotada' : `${stock} disponibles` %>">
+                                    <input type="radio" name="sizeId" value="<%= size.id %>" required
+                                           data-stock="<%= stock %>" data-size="<%= size.value %>"
+                                           <%= stock === 0 ? 'disabled' : '' %>>
+                                    <span><%= size.value %></span>
+                                </label>
+                            <% }) %>
+                        </div>
+                        <%# aria-live: el lector de pantalla anuncia el aviso cuando aparece %>
+                        <p class="sizes__low" data-low-stock data-threshold="<%= LOW_STOCK %>" aria-live="polite"></p>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn--block product__add" data-add-button <%= soldOut ? 'disabled' : '' %>>
+                        <%= soldOut ? 'Agotado' : 'Agregar al carrito' %>
+                    </button>
+                </form>
+
+                <%# Fuera del formulario de compra: un <form> no puede ir dentro de otro %>
+                <%- include('../partials/favButton', { product, variant: 'detail' }) %>
+
+                <ul class="product__perks">
+                    <% site.perks.slice(0, 3).forEach(perk => { %>
+                        <li><i class="fa-solid <%= perk.icon %>" aria-hidden="true"></i> <%= perk.title %> · <%= perk.text %></li>
+                    <% }) %>
+                </ul>
+
+                <%# Acordeón nativo: <details> se abre y cierra sin JavaScript %>
+                <div class="accordion">
+                    <details open>
+                        <summary>Descripción</summary>
+                        <p><%= product.description %></p>
+                        <ul class="specs">
+                            <li><span>Color</span> <%= product.color %></li>
+                            <li><span>Categoría</span> <%= product.category.name %></li>
+                            <li><span>Marca</span> <%= product.brand.name %></li>
+                            <% if (product.sports.length > 0) { %>
+                                <li><span>Tipo</span> <%= product.sports.map(sport => sport.name).join(', ') %></li>
+                            <% } %>
+                        </ul>
+                    </details>
+                    <details>
+                        <summary>Envío y cambios</summary>
+                        <p>Envío gratis a toda Colombia en 2 a 5 días hábiles. Si la talla no te queda, la cambias sin costo durante los primeros 30 días.</p>
+                    </details>
+                    <details>
+                        <summary>Formas de pago</summary>
+                        <p>Pago contra entrega o transferencia bancaria. Proyecto académico: no se realizan cobros reales.</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <%# ===== Relacionados (misma categoría) ===== %>
+        <% if (related.length > 0) { %>
+            <section class="related">
+                <h2 class="related__title">También te puede gustar</h2>
+                <ul class="related__grid">
+                    <% related.forEach(item => { %>
+                        <li><%- include('../partials/productCard', { product: item }) %></li>
+                    <% }) %>
+                </ul>
+            </section>
+        <% } %>
+    </main>
+
+    <%# ===== Barra fija en móvil: aparece cuando el botón principal sale de la pantalla =====
+        form="purchase-form": este botón envía el formulario de arriba aunque esté afuera de él.
+        Si no hay talla elegida, el navegador lleva al usuario a elegirla (por el required). %>
+    <% if (!soldOut) { %>
+        <div class="buy-bar" data-buy-bar aria-hidden="true">
+            <img src="<%= product.image %>" alt="">
+            <p><strong><%= product.name %></strong> <%= formatPrice(product.price) %></p>
+            <button type="submit" form="purchase-form" class="btn" tabindex="-1">Agregar</button>
+        </div>
+    <% } %>
+
+    <%# ===== Mini carrito: se abre al agregar (product.js) sin salir de la página =====
+        Los datos del producto agregado los llena product.js con la respuesta JSON del servidor %>
+    <dialog class="mini-cart" data-mini-cart aria-labelledby="mini-cart-title">
+        <div class="mini-cart__head">
+            <h2 id="mini-cart-title">Tu carrito (<span data-mini-count>0</span>)</h2>
+            <button type="button" class="icon-btn" aria-label="Cerrar" data-mini-close>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="mini-cart__ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Agregado al carrito</p>
+        <div class="mini-cart__item">
+            <img src="" alt="" data-mini-image>
+            <div>
+                <p class="muted" data-mini-brand></p>
+                <p class="mini-cart__name" data-mini-name></p>
+                <p class="muted">Talla <span data-mini-size></span> · 1 unidad</p>
+                <p class="mini-cart__price" data-mini-price></p>
+            </div>
+        </div>
+        <a href="/cart" class="btn btn--block mini-cart__btn">Ver carrito y pagar</a>
+        <button type="button" class="btn btn--outline btn--block mini-cart__btn" data-mini-close>Seguir comprando</button>
+    </dialog>
+
+    <%# ===== Guía de tallas: <dialog> es una ventana modal nativa del navegador ===== %>
+    <dialog class="size-guide" data-size-guide aria-labelledby="size-guide-title">
+        <div class="size-guide__head">
+            <h2 id="size-guide-title">Guía de tallas</h2>
+            <button type="button" class="icon-btn" aria-label="Cerrar" data-size-guide-close>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <table>
+            <thead>
+                <tr><th scope="col">Colombia</th><th scope="col">EE. UU. hombre</th><th scope="col">EE. UU. mujer</th><th scope="col">Centímetros</th></tr>
+            </thead>
+            <tbody>
+                <% [[35, 4, 5.5, 22.5], [36, 5, 6.5, 23], [37, 5.5, 7, 23.5], [38, 6.5, 8, 24.5], [39, 7.5, 9, 25.5],
+                    [40, 8.5, 10, 26], [41, 9, 10.5, 27], [42, 10, 11.5, 27.5], [43, 11, 12.5, 28.5], [44, 12, 13.5, 29.5]
+                   ].forEach(([co, usM, usW, cm]) => { %>
+                    <tr><th scope="row"><%= co %></th><td><%= usM %></td><td><%= usW %></td><td><%= cm %></td></tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <p class="muted">Tabla orientativa: puede variar un poco según la marca. Mide tu pie de talón a punta y elige la talla con ese largo en centímetros.</p>
+    </dialog>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/product.js" defer></script>
+</body>
+
+</html>

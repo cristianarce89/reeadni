@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['shop.css'] }) %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="shop-page">
+        <% if (cart.items.length > 0) { %><%- include('../partials/checkoutSteps', { step: 1 }) %><% } %>
+        <h1>Tu carrito</h1>
+
+        <%# Avisos si algo cambió desde que se agregó (se agotó, bajó el stock...) %>
+        <% cart.notices.forEach(notice => { %>
+            <p class="flash flash--info"><%= notice %></p>
+        <% }) %>
+
+        <% if (cart.items.length === 0) { %>
+            <div class="empty-state">
+                <i class="fa-solid fa-cart-shopping fa-3x" aria-hidden="true"></i>
+                <p>Tu carrito está vacío.</p>
+                <a href="/products" class="btn-primary">Ver productos</a>
+            </div>
+        <% } else { %>
+            <div class="shop-layout">
+                <ul class="cart-list">
+                    <% cart.items.forEach(item => { %>
+                        <li class="cart-item">
+                            <a href="/products/<%= item.productId %>">
+                                <img src="<%= item.product.image %>" alt="<%= item.product.name %>">
+                            </a>
+                            <div class="cart-item__info">
+                                <a href="/products/<%= item.productId %>" class="cart-item__name"><%= item.product.name %></a>
+                                <p class="muted"><%= item.product.brand.name %> · Talla <%= item.size.value %></p>
+                                <p><%= formatPrice(item.product.price) %> c/u</p>
+                            </div>
+
+                            <%# Cambiar cantidad: PUT con method-override %>
+                            <form action="/cart/items/<%= item.key %>?_method=PUT" method="POST" class="cart-item__qty">
+                                <label class="visually-hidden" for="qty-<%= item.key %>">Cantidad</label>
+                                <input type="number" id="qty-<%= item.key %>" name="quantity"
+                                       min="1" max="<%= item.maxQuantity %>" value="<%= item.quantity %>" data-auto-submit>
+                                <button type="submit" data-no-js>Actualizar</button>
+                            </form>
+
+                            <p class="cart-item__subtotal"><%= formatPrice(item.subtotal) %></p>
+
+                            <form action="/cart/items/<%= item.key %>?_method=DELETE" method="POST">
+                                <button type="submit" class="icon-button" aria-label="Quitar <%= item.product.name %>">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </li>
+                    <% }) %>
+                </ul>
+
+                <aside class="summary">
+                    <h2>Resumen</h2>
+                    <p class="summary__row"><span>Productos (<%= cart.count %>)</span> <span><%= formatPrice(cart.total) %></span></p>
+                    <p class="summary__row"><span>Envío</span> <span>Gratis</span></p>
+                    <p class="summary__row summary__total"><span>Total</span> <span><%= formatPrice(cart.total) %></span></p>
+                    <a href="/cart/checkout" class="btn-primary">Finalizar compra</a>
+                    <a href="/products" class="summary__link">Seguir comprando</a>
+                </aside>
+            </div>
+        <% } %>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/auto-submit.js"></script>
+</body>
+
+</html>

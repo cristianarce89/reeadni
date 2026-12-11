@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../partials/head', { styles: ['home.css'] }) %>
+    <%# La foto de portada es lo primero que se ve: se pide al navegador que la cargue ya %>
+    <link rel="preload" as="image" href="<%= home.hero.image %>">
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <main>
+        <%# ===== 1. Portada ===== %>
+        <section class="hero">
+            <img class="hero__img" src="<%= home.hero.image %>" alt="" fetchpriority="high">
+            <div class="hero__content">
+                <h1 class="hero__title"><%= home.hero.title %></h1>
+                <p class="hero__text"><%= home.hero.text %></p>
+                <div class="hero__buttons">
+                    <% home.hero.buttons.forEach((button, i) => { %>
+                        <a class="btn-pill <%= i === 0 ? 'btn-pill--light' : 'btn-pill--ghost' %>" href="<%= button.url %>"><%= button.label %></a>
+                    <% }) %>
+                </div>
+            </div>
+        </section>
+
+        <%# ===== 2. Beneficios ===== %>
+        <ul class="perks" aria-label="Beneficios de comprar en ReeadNi">
+            <% site.perks.forEach(perk => { %>
+                <li class="perk">
+                    <i class="fa-solid <%= perk.icon %>" aria-hidden="true"></i>
+                    <p><strong><%= perk.title %></strong> <span><%= perk.text %></span></p>
+                </li>
+            <% }) %>
+        </ul>
+
+        <%# ===== 3. Compra por deporte =====
+            Las tarjetas salen de la tabla sports (res.locals.nav): un deporte nuevo aparece solo.
+            Cada una lleva al catálogo filtrado por ese tipo. %>
+        <section class="section">
+            <h2 class="section__title">Compra por deporte</h2>
+            <div class="editorials">
+                <% (locals.nav?.sports || []).forEach(sport => { %>
+                    <a class="editorial" href="/products?sport=<%= sport.slug %>">
+                        <img src="<%= sport.image %>" alt="" loading="lazy">
+                        <span class="editorial__content">
+                            <span class="editorial__title"><%= sport.name %></span>
+                            <span class="btn-pill btn-pill--light">Comprar</span>
+                        </span>
+                    </a>
+                <% }) %>
+            </div>
+        </section>
+
+        <%# ===== 4. Productos con pestañas =====
+            Las 3 listas llegan ya renderizadas desde el servidor: cambiar de pestaña no
+            hace otra petición, solo muestra un panel y oculta los otros (product-rail.js).
+            Usa el patrón accesible de pestañas: role="tablist" / "tab" / "tabpanel". %>
+        <% if (productTabs.length > 0) { %>
+            <section class="section" data-tabs>
+                <div class="section__head">
+                    <div>
+                        <h2 class="section__title">Lo más buscado</h2>
+                        <div class="tabs" role="tablist" aria-label="Listas de productos">
+                            <% productTabs.forEach((tab, i) => { %>
+                                <button type="button" class="tab" role="tab" id="tab-<%= tab.id %>"
+                                        aria-controls="panel-<%= tab.id %>" aria-selected="<%= i === 0 %>"
+                                        <%- i === 0 ? '' : 'tabindex="-1"' %>><%= tab.label %></button>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <div class="rail-buttons">
+                        <button type="button" class="rail-btn" aria-label="Anterior" data-rail-prev>
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="rail-btn" aria-label="Siguiente" data-rail-next>
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <% productTabs.forEach((tab, i) => { %>
+                    <div class="tab-panel" role="tabpanel" id="panel-<%= tab.id %>" aria-labelledby="tab-<%= tab.id %>"
+                         <%- i === 0 ? '' : 'hidden' %>>
+                        <%# Carrusel nativo: CSS scroll-snap (se desliza con el dedo o el trackpad) %>
+                        <ul class="rail" data-rail>
+                            <% tab.products.forEach(product => { %>
+                                <li class="rail__item"><%- include('../partials/productCard', { product }) %></li>
+                            <% }) %>
+                        </ul>
+                        <a class="link-more" href="<%= tab.url %>">Ver todo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                <% }) %>
+            </section>
+        <% } %>
+
+        <%# ===== 5. Comparte tus looks ===== %>
+        <section class="section">
+            <div class="section__head">
+                <h2 class="section__title"><%= home.looks.title %></h2>
+                <p class="section__note"><%= home.looks.text %></p>
+            </div>
+            <ul class="looks">
+                <% home.looks.images.forEach((src, i) => { %>
+                    <li><img src="<%= src %>" alt="Look de la comunidad <%= i + 1 %>" loading="lazy"></li>
+                <% }) %>
+            </ul>
+        </section>
+
+        <%# ===== 6. Marcas (desde MySQL) =====
+            Nombres en tipografía grande en vez de logos: los JPG traían fondos propios
+            que no combinaban, y así una marca nueva aparece aunque no tenga logo. %>
+        <nav class="brands" aria-label="Comprar por marca">
+            <% nav.brands.forEach(brand => { %>
+                <a href="/products?brand=<%= brand.slug %>"><%= brand.name %></a>
+            <% }) %>
+        </nav>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script src="/javascripts/product-rail.js" defer></script>
+</body>
+
+</html>

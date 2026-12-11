@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <%- include('../../partials/head', { styles: ['shop.css', 'admin.css', 'auth.css'] }) %>
+</head>
+
+<body class="admin-body">
+    <%- include('../../partials/adminNav', { active: 'users' }) %>
+
+    <main class="admin">
+        <%- include('../../partials/flash') %>
+        <a href="/admin/users/<%= user.id %>" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <%= user.name %></a>
+        <header class="admin__head">
+            <h1 class="admin__title">Editar usuario</h1>
+        </header>
+
+        <form action="/admin/users/<%= user.id %>?_method=PUT" method="POST" enctype="multipart/form-data" class="admin-card admin-form" novalidate>
+            <div class="field avatar-field">
+                <input type="file" id="image" name="image" accept="image/*" hidden>
+                <button type="button" class="avatar-picker" data-image-picker="image" aria-label="Cambiar foto de perfil">
+                    <% if (user.image) { %>
+                        <img src="<%= user.image %>" alt="">
+                    <% } else { %>
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                    <% } %>
+                </button>
+                <div>
+                    <span class="field__label">Foto de perfil</span>
+                    <p class="field__hint">Opcional · máximo 2 MB</p>
+                </div>
+                <%- include('../../partials/fieldError', { field: 'image' }) %>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="name">Nombre completo</label>
+                    <input type="text" name="name" id="name" value="<%= old.name || '' %>" required>
+                    <%- include('../../partials/fieldError', { field: 'name' }) %>
+                </div>
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" name="email" id="email" value="<%= old.email || '' %>" required>
+                    <%- include('../../partials/fieldError', { field: 'email' }) %>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="cellphone">Teléfono</label>
+                    <input type="tel" name="cellphone" id="cellphone" value="<%= old.cellphone || '' %>" required>
+                    <%- include('../../partials/fieldError', { field: 'cellphone' }) %>
+                </div>
+                <div class="field">
+                    <label for="address">Dirección</label>
+                    <input type="text" name="address" id="address" value="<%= old.address || '' %>" required>
+                    <%- include('../../partials/fieldError', { field: 'address' }) %>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="role">Rol</label>
+                <select name="role" id="role">
+                    <% const roleLabels = { customer: 'Cliente', admin: 'Administrador' } %>
+                    <% roles.forEach(role => { %>
+                        <option value="<%= role %>" <%= old.role === role ? 'selected' : '' %>><%= roleLabels[role] %></option>
+                    <% }) %>
+                </select>
+                <p class="field__hint">Los administradores pueden entrar a este panel.</p>
+                <%- include('../../partials/fieldError', { field: 'role' }) %>
+            </div>
+
+            <%# La contraseña NUNCA se envía a la vista. Vacía = se conserva la actual %>
+            <div class="field-row">
+                <div class="field">
+                    <label for="password">Nueva contraseña <span class="muted">(opcional)</span></label>
+                    <input type="password" name="password" id="password" autocomplete="new-password" placeholder="Déjala vacía para no cambiarla">
+                    <%- include('../../partials/fieldError', { field: 'password' }) %>
+                </div>
+                <div class="field">
+                    <label for="passwordConfirm">Repite la nueva contraseña</label>
+                    <input type="password" name="passwordConfirm" id="passwordConfirm" autocomplete="new-password">
+                    <%- include('../../partials/fieldError', { field: 'passwordConfirm' }) %>
+                </div>
+            </div>
+
+            <div class="admin-form__actions">
+                <button type="submit" class="btn btn--pill">Guardar cambios</button>
+                <a href="/admin/users/<%= user.id %>" class="btn btn--outline btn--pill">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <script src="/javascripts/image-preview.js"></script>
+</body>
+
+</html>
